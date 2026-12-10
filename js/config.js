@@ -4,8 +4,8 @@
  * 之後改版本號、回報 API、Firebase 或 Google Sheet URL，優先從這裡修改。
  */
 
-const APP_VERSION = 'v10.45.0';
-const APP_UPDATE_NOTE = '智慧搜尋與載入穩定性全面升級｜新增單字庫本機快取、失敗自動重試、載入完自動重搜、修復多關鍵字高亮破版、強化假名/繁日搜尋與同形字進度分離';
+const APP_VERSION = 'v10.46.0';
+const APP_UPDATE_NOTE = '🎄 聖誕節限定 UI 上線｜新增頂部聖誕燈串、輕量飄雪、松綠金紅節慶配色與一鍵「聖誕模式」切換按鈕';
 
 const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbyUm1thtwdwyCY3TrN7yk7Klclxs9cztFk_nx7oCg6NYucDf_uc5y0QMoggWAHXJ1Xmxg/exec';
 
