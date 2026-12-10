@@ -4,8 +4,8 @@
  * 之後改版本號、回報 API、Firebase 或 Google Sheet URL，優先從這裡修改。
  */
 
-const APP_VERSION = 'v10.48.2';
-const APP_UPDATE_NOTE = '🎙️ 口說跟讀色系同步｜將口說跟讀頁面的標籤、按鈕與評分卡全面統一成京都和紙＋朱紅抹茶風格';
+const APP_VERSION = 'v10.48.3';
+const APP_UPDATE_NOTE = '✍️ 筆順手寫板京都書道風｜手寫板全面換成和紙朱墨臨摹紙、同步統一按鈕與測驗動作鍵色系';
 
 const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbyUm1thtwdwyCY3TrN7yk7Klclxs9cztFk_nx7oCg6NYucDf_uc5y0QMoggWAHXJ1Xmxg/exec';
 

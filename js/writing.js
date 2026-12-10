@@ -128,7 +128,8 @@
 
         // 1. 田字格輔助線
         ctx.save();
-        ctx.strokeStyle = '#e2e8f0';
+        const isKyoto = document.body && document.body.classList.contains('theme-kyoto');
+        ctx.strokeStyle = isKyoto ? '#dfd2bf' : '#e2e8f0';
         ctx.lineWidth = 1;
         ctx.setLineDash([4, 4]);
 
@@ -144,7 +145,7 @@
         ctx.save();
         const ghostFontSize = char.length > 1 ? 132 : 190;
         ctx.font = `bold ${ghostFontSize}px -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif`;
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+        ctx.fillStyle = isKyoto ? 'rgba(140, 94, 60, 0.22)' : 'rgba(56, 189, 248, 0.22)';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(char, guideCanvas.width / 2, guideCanvas.height / 2 + 12);
@@ -414,7 +415,8 @@
         function draw(x, y) {
             if (!isDrawing) return;
             ctx.save();
-            ctx.strokeStyle = '#ec4899';
+            const isKyoto = document.body && document.body.classList.contains('theme-kyoto');
+            ctx.strokeStyle = isKyoto ? '#c63d35' : '#ec4899';
             ctx.lineWidth = 10;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
