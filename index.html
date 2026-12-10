@@ -22,7 +22,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-        <link rel="stylesheet" href="./css/app.css?v=10.48.4">
+        <link rel="stylesheet" href="./css/app.css?v=10.48.5">
 </head>
 <body class="theme-kyoto">
 
@@ -91,13 +91,14 @@
     </header>
 
     <div class="control-panel">
-        <div class="search-container">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="searchInput" class="search-input" placeholder="智慧搜尋（日文、假名、中文意思…）" oninput="handleSearchInput(this.value)">
-            <div class="search-results-dropdown" id="searchResultsDropdown"></div>
-        </div>
+        <div class="control-top-row" id="control-top-row">
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" class="search-input" placeholder="搜尋單字…" oninput="handleSearchInput(this.value)" onfocus="document.getElementById('control-top-row')?.classList.add('search-expanded')" onblur="setTimeout(()=>{const i=document.getElementById('searchInput');if(i&&!i.value.trim())document.getElementById('control-top-row')?.classList.remove('search-expanded');},140)">
+                <div class="search-results-dropdown" id="searchResultsDropdown"></div>
+            </div>
 
-        <select id="sheetSelect" onchange="changeSheet()">
+            <select id="sheetSelect" onchange="changeSheet()">
             <option value="all" selected>👾 綜合大亂鬥 (全範圍)</option>
             <option value="sheet1">名詞</option>
             <option value="sheet2">形式名詞</option>
@@ -124,6 +125,7 @@
             <option value="sheet24" style="display:none;">します敬語擴充</option>
             <option value="sheet25" style="display:none;">つけます用法擴充</option>
         </select>
+        </div>
         <button type="button" id="verb-guide-launch" class="verb-guide-launch" onclick="openVerbGuideModal()">📘 動詞變化規則指南</button>
         <button type="button" id="adj-guide-launch" class="adj-guide-launch" onclick="openAdjGuideModal()">🌸 形容詞變化規則指南</button>
         <button type="button" id="counter-guide-launch" class="counter-guide-launch" onclick="openCounterGuideModal()">🔢 數詞規則指南</button>
@@ -1610,7 +1612,7 @@
     </div>
 </div>
 
-<script src="./js/config.js?v=10.48.4"></script>
+<script src="./js/config.js?v=10.48.5"></script>
 <script src="./js/audio.js?v=10.43.0"></script>
 <script src="./js/rpg.js?v=10.45.0"></script>
 
