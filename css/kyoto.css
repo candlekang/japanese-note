@@ -1555,3 +1555,67 @@ body.theme-kyoto .kyoto-thumb-bar {
         touch-action: manipulation;
     }
 }
+
+
+/* =========================================================
+ * 12. 手機版搜尋＋分類同一行省高度，點搜尋框自動展開滿寬
+ * ========================================================= */
+.control-top-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.control-top-row .search-container,
+.control-top-row #sheetSelect {
+    margin-bottom: 0 !important;
+}
+
+@media (max-width: 959px) {
+    .control-top-row {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 0;
+    }
+
+    .control-top-row .search-container {
+        flex: 0 1 46%;
+        min-width: 0;
+        transition: flex-basis 0.22s ease, width 0.22s ease;
+    }
+
+    .control-top-row #sheetSelect {
+        flex: 1 1 54%;
+        min-width: 0;
+        text-overflow: ellipsis;
+        transition: flex-basis 0.22s ease, opacity 0.18s ease, padding 0.22s ease;
+    }
+
+    .control-top-row.search-expanded {
+        gap: 0;
+    }
+
+    .control-top-row.search-expanded .search-container {
+        flex: 1 1 100%;
+    }
+
+    .control-top-row.search-expanded #sheetSelect {
+        flex: 0 0 0;
+        width: 0;
+        min-width: 0;
+        padding-left: 0;
+        padding-right: 0;
+        border-width: 0;
+        opacity: 0;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    body.theme-kyoto .control-panel {
+        padding: 8px 10px;
+        margin-bottom: 10px;
+    }
+}
