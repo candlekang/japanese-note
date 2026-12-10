@@ -4,8 +4,8 @@
  * 之後改版本號、回報 API、Firebase 或 Google Sheet URL，優先從這裡修改。
  */
 
-const APP_VERSION = 'v10.48.4';
-const APP_UPDATE_NOTE = '📱 手機手感優化｜左右換卡與發音移至字卡上方、修正字卡上無法上下滑動頁面、防止點搜尋框觸發 iOS 自動放大';
+const APP_VERSION = 'v10.48.5';
+const APP_UPDATE_NOTE = '📱 手機精簡控制列｜搜尋框與分類選單平時並排同一行省高度，點搜尋時自動展開滿寬好打字';
 
 const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbyUm1thtwdwyCY3TrN7yk7Klclxs9cztFk_nx7oCg6NYucDf_uc5y0QMoggWAHXJ1Xmxg/exec';
 
