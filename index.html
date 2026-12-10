@@ -22,13 +22,21 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-        <link rel="stylesheet" href="./css/app.css?v=10.36.0">
+        <link rel="stylesheet" href="./css/app.css?v=10.46.0">
 </head>
-<body>
+<body class="theme-christmas">
+
+<div class="xmas-lights" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+</div>
+<div class="xmas-snow-layer" id="xmas-snow-layer" aria-hidden="true"></div>
 
 <div class="container">
     <header>
-        <h1>👾 日本語ノート 🎮</h1>
+        <h1 id="app-main-title">🎄 日本語ノート 🎅</h1>
         <div class="auth-bar">
             <div class="auth-row-top">
                 <div class="user-info" id="user-info">
@@ -74,6 +82,7 @@
         </div>
         <div class="fortune-launch-row">
             <button type="button" class="fortune-launch-btn" id="fortune-launch-btn" onclick="openFortuneModal()">🎴 今日運勢</button>
+            <button type="button" class="xmas-toggle-btn" id="xmas-toggle-btn" onclick="toggleChristmasTheme()" title="切換聖誕節限定介面">🎄 聖誕模式：開</button>
         </div>
     </header>
 
@@ -1577,7 +1586,7 @@
     </div>
 </div>
 
-<script src="./js/config.js?v=10.45.0"></script>
+<script src="./js/config.js?v=10.46.0"></script>
 <script src="./js/audio.js?v=10.43.0"></script>
 <script src="./js/rpg.js?v=10.45.0"></script>
 
@@ -2383,6 +2392,62 @@
         const x = Math.sin(seed++) * 10000;
         return x - Math.floor(x);
     }
+
+    function applyChristmasTheme(enabled) {
+        const isOn = !!enabled;
+        document.body.classList.toggle('theme-christmas', isOn);
+
+        const titleEl = document.getElementById('app-main-title');
+        if (titleEl) {
+            titleEl.textContent = isOn ? '🎄 日本語ノート 🎅' : '👾 日本語ノート 🎮';
+        }
+
+        const btn = document.getElementById('xmas-toggle-btn');
+        if (btn) {
+            btn.textContent = isOn ? '🎄 聖誕模式：開' : '🎄 聖誕模式：關';
+            btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        }
+
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+            metaTheme.setAttribute('content', isOn ? '#0f241d' : '#1e2d4a');
+        }
+
+        const snowLayer = document.getElementById('xmas-snow-layer');
+        if (isOn && snowLayer && snowLayer.childElementCount === 0) {
+            const flakes = ['❄', '❅', '❆', '✦', '•'];
+            const frag = document.createDocumentFragment();
+            for (let i = 0; i < 18; i++) {
+                const el = document.createElement('span');
+                el.className = 'xmas-flake';
+                el.textContent = flakes[i % flakes.length];
+                el.style.left = `${(i * 5.7 + (i % 3) * 1.9) % 98}%`;
+                el.style.fontSize = `${10 + (i % 4) * 3}px`;
+                el.style.animationDuration = `${9 + (i % 6) * 2.4}s`;
+                el.style.animationDelay = `${-((i * 1.7) % 14)}s`;
+                frag.appendChild(el);
+            }
+            snowLayer.appendChild(frag);
+        }
+    }
+
+    function toggleChristmasTheme() {
+        try { playClickSound(); } catch (e) {}
+        const nextEnabled = !document.body.classList.contains('theme-christmas');
+        try {
+            localStorage.setItem('jp_theme_christmas', nextEnabled ? 'on' : 'off');
+        } catch (e) {}
+        applyChristmasTheme(nextEnabled);
+    }
+
+    (function initChristmasTheme() {
+        let saved = 'on';
+        try {
+            const val = localStorage.getItem('jp_theme_christmas');
+            if (val === 'off' || val === 'on') saved = val;
+        } catch (e) {}
+        applyChristmasTheme(saved !== 'off');
+    })();
 
     // ⚡ 24 分類加載、本機快取、自動重試與導讀卡解析
     async function fetchSheetTextWithRetry(url, maxRetries = 2) {
