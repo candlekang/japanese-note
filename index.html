@@ -22,7 +22,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-        <link rel="stylesheet" href="./css/app.css?v=10.48.0">
+        <link rel="stylesheet" href="./css/app.css?v=10.48.1">
 </head>
 <body class="theme-kyoto">
 
@@ -383,7 +383,15 @@
         <button type="button" class="meow-quick-btn cheer" aria-label="鼓勵" title="鼓勵" onclick="event.stopPropagation(); closeMeowQuickMenu(); interactMeowTeacher('cheer')">📣</button>
         <button type="button" class="meow-quick-btn status" aria-label="狀態" title="查看喵喵養成狀態" onclick="event.stopPropagation(); closeMeowQuickMenu(); openMeowTeacherModal(event)">📋</button>
     </div>
-    <img id="meow-teacher-sprite" class="meow-teacher-sprite" src="./assets/meow/meow-lv1-basic.png?v=10.34.2" alt="喵喵老師" onclick="toggleMeowQuickMenu(event)" onerror="this.onerror=null;this.src='./assets/meow/meow-reaction-smug.png?v=10.34.2';">
+    <div class="meow-sprite-stage">
+        <svg class="meow-santa-hat" viewBox="0 0 120 90" aria-hidden="true">
+            <path d="M22 60 C24 24, 58 8, 92 24 C102 29, 106 39, 102 47 C96 42, 86 41, 78 44 C70 48, 66 54, 65 60 Z" fill="#d62828" stroke="#3b1f16" stroke-width="4.5" stroke-linejoin="round"/>
+            <path d="M34 45 C42 26, 62 18, 84 26" fill="none" stroke="#f87171" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+            <rect x="14" y="54" width="66" height="19" rx="9.5" fill="#fffdf7" stroke="#3b1f16" stroke-width="4.5"/>
+            <circle cx="104" cy="46" r="11" fill="#fffdf7" stroke="#3b1f16" stroke-width="4.5"/>
+        </svg>
+        <img id="meow-teacher-sprite" class="meow-teacher-sprite" src="./assets/meow/meow-lv1-basic.png?v=10.34.2" alt="喵喵老師" onclick="toggleMeowQuickMenu(event)" onerror="this.onerror=null;this.src='./assets/meow/meow-reaction-smug.png?v=10.34.2';">
+    </div>
 </div>
 
 <div class="modal-overlay" id="meowTeacherModal" onclick="closeMeowTeacherModal(event)">
@@ -1602,7 +1610,7 @@
     </div>
 </div>
 
-<script src="./js/config.js?v=10.48.0"></script>
+<script src="./js/config.js?v=10.48.1"></script>
 <script src="./js/audio.js?v=10.43.0"></script>
 <script src="./js/rpg.js?v=10.45.0"></script>
 
