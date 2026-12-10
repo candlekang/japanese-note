@@ -4,8 +4,8 @@
  * 之後改版本號、回報 API、Firebase 或 Google Sheet URL，優先從這裡修改。
  */
 
-const APP_VERSION = 'v10.48.3';
-const APP_UPDATE_NOTE = '✍️ 筆順手寫板京都書道風｜手寫板全面換成和紙朱墨臨摹紙、同步統一按鈕與測驗動作鍵色系';
+const APP_VERSION = 'v10.48.4';
+const APP_UPDATE_NOTE = '📱 手機手感優化｜左右換卡與發音移至字卡上方、修正字卡上無法上下滑動頁面、防止點搜尋框觸發 iOS 自動放大';
 
 const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbyUm1thtwdwyCY3TrN7yk7Klclxs9cztFk_nx7oCg6NYucDf_uc5y0QMoggWAHXJ1Xmxg/exec';
 
