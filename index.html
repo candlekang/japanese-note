@@ -80,7 +80,7 @@
     <div class="control-panel">
         <div class="search-container">
             <span class="search-icon">🔍</span>
-            <input type="text" id="searchInput" class="search-input" placeholder="智慧搜尋（例：只/僅僅、因為、交通、假名...）" oninput="handleSearch(this.value)">
+            <input type="text" id="searchInput" class="search-input" placeholder="智慧搜尋（例：只/僅僅、因為、交通、假名...）" oninput="handleSearchInput(this.value)">
             <div class="search-results-dropdown" id="searchResultsDropdown"></div>
         </div>
 
@@ -2305,6 +2305,19 @@
     let globalWordCategoryMap = {};
     let globalWordDataMap = {};
     let allSearchableWords = [];
+    let duplicateWordJpSet = new Set();
+    let userHasSelectedCard = false;
+
+    const WORD_CACHE_STORAGE_KEY = 'jp_word_cache_v1';
+    const WORD_CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 7;
+
+    let sheetLoadState = {
+        isLoading: false,
+        loadedCount: 0,
+        totalCount: Object.keys(SHEETS_CONFIG).length,
+        failedSheets: [],
+        usingCache: false
+    };
 
     function cleanTextForSpeech(text) {
         if (!text) return '';
@@ -2371,7 +2384,221 @@
         return x - Math.floor(x);
     }
 
-    // ⚡ 24 分類加載與導讀卡解析
+    // ⚡ 24 分類加載、本機快取、自動重試與導讀卡解析
+    async function fetchSheetTextWithRetry(url, maxRetries = 2) {
+        let lastErr = null;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const text = await res.text();
+                if (!text || !text.trim()) throw new Error('Empty CSV response');
+                return text;
+            } catch (err) {
+                lastErr = err;
+                if (attempt < maxRetries) {
+                    await new Promise(resolve => setTimeout(resolve, 450 * (attempt + 1)));
+                }
+            }
+        }
+        throw lastErr || new Error('Sheet fetch failed');
+    }
+
+    function parseSheetWordsFromCSV(sheetKey, catName, text) {
+        const parsedData = parseCSVText(text);
+        const sheetWords = [];
+        if (parsedData.length < 2) return sheetWords;
+
+        const headers = parsedData[0];
+        const row2 = parsedData[1] || [];
+        const row3 = parsedData[2] || [];
+
+        const isDualRowIntro = row2.length > 0 && row2.some(c => c.includes('定義與功能') || c.includes('我是誰？') || c.includes('平假名') || c.includes('核心定義'));
+        const isSingleRowIntro = !isDualRowIntro && row2.length > 0 && row2[0] && (row2[0].includes('特色') || row2[0].includes('定義') || row2[0].includes('文法中') || row2[0].includes('像中文的') || row2[0].includes('計數系統'));
+
+        let dataStartIndex = 1;
+
+        if (isDualRowIntro && row3.length > 0) {
+            sheetWords.push({
+                jp: row3[0] || catName,
+                kanji: '',
+                level: '觀念導讀',
+                type: catName,
+                rawCols: row3,
+                rawHeaders: row2,
+                catKey: sheetKey,
+                catName: catName,
+                isIntroCard: true,
+                isStructuredIntro: true,
+                introHeaders: row2,
+                introValues: row3
+            });
+            dataStartIndex = 3;
+        } else if (isSingleRowIntro) {
+            sheetWords.push({
+                jp: `📖 ${catName}・核心觀念`,
+                kanji: '',
+                level: '觀念導讀',
+                type: catName,
+                rawCols: row2,
+                rawHeaders: headers,
+                catKey: sheetKey,
+                catName: catName,
+                isIntroCard: true,
+                introContent: row2[0]
+            });
+            dataStartIndex = 2;
+        }
+
+        const dataRows = parsedData.slice(dataStartIndex);
+        dataRows.forEach(cols => {
+            const wordTitle = cols[0] || '';
+            if (wordTitle && wordTitle.trim() !== '') {
+                const item = {
+                    jp: wordTitle,
+                    kanji: cols[1] || '',
+                    level: cols[2] || '',
+                    type: cols[3] || '',
+                    rawCols: cols,
+                    rawHeaders: headers,
+                    catKey: sheetKey,
+                    catName: catName
+                };
+                if (isValidWord(item)) {
+                    sheetWords.push(item);
+                }
+            }
+        });
+
+        return sheetWords;
+    }
+
+    function rebuildGlobalWordIndices(sourceCache) {
+        const words = [];
+        const jpCounts = {};
+
+        Object.entries(sourceCache).forEach(([sheetKey, sheetWords]) => {
+            if (sheetKey === 'all' || sheetKey === 'sheet21' || sheetKey === 'sheet24' || sheetKey === 'sheet25') return;
+            if (!Array.isArray(sheetWords)) return;
+            sheetWords.forEach(item => {
+                if (item.isIntroCard) return;
+                words.push(item);
+                jpCounts[item.jp] = (jpCounts[item.jp] || 0) + 1;
+            });
+        });
+
+        duplicateWordJpSet = new Set(
+            Object.entries(jpCounts)
+                .filter(([, count]) => count > 1)
+                .map(([jp]) => jp)
+        );
+
+        const nextCatMap = {};
+        const nextDataMap = {};
+
+        words.forEach(item => {
+            if (!nextCatMap[item.jp]) nextCatMap[item.jp] = item.catName;
+            if (!nextDataMap[item.jp]) nextDataMap[item.jp] = item;
+
+            if (typeof getWordProgressId === 'function') {
+                const pid = getWordProgressId(item);
+                if (pid && pid !== item.jp) {
+                    nextCatMap[pid] = item.catName;
+                    nextDataMap[pid] = item;
+                }
+            }
+        });
+
+        allSearchableWords = words;
+        globalWordCategoryMap = nextCatMap;
+        globalWordDataMap = nextDataMap;
+        sourceCache['all'] = [...words];
+    }
+
+    function saveWordCacheToStorage(rawCsvMap) {
+        try {
+            const payload = {
+                version: 1,
+                savedAt: Date.now(),
+                sheets: rawCsvMap
+            };
+            localStorage.setItem(WORD_CACHE_STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+            // 若超出瀏覽器 localStorage 容量上限，靜默略過快取寫入，不影響正常使用。
+        }
+    }
+
+    function restoreWordCacheFromStorage(selectElement) {
+        try {
+            const raw = localStorage.getItem(WORD_CACHE_STORAGE_KEY);
+            if (!raw) return null;
+            const payload = JSON.parse(raw);
+            if (!payload || !payload.sheets || typeof payload.sheets !== 'object') return null;
+            if (payload.savedAt && (Date.now() - payload.savedAt > WORD_CACHE_TTL_MS)) return null;
+
+            const restoredCache = {};
+            let restoredSheets = 0;
+            Object.entries(SHEETS_CONFIG).forEach(([sheetKey]) => {
+                const csvText = payload.sheets[sheetKey];
+                if (!csvText) return;
+                const optElement = Array.from(selectElement.options).find(o => o.value === sheetKey);
+                const catName = optElement ? optElement.text : sheetKey;
+                const words = parseSheetWordsFromCSV(sheetKey, catName, csvText);
+                if (words.length > 0) {
+                    restoredCache[sheetKey] = words;
+                    restoredSheets++;
+                }
+            });
+
+            if (restoredSheets === 0) return null;
+            return { cache: restoredCache, rawSheets: payload.sheets };
+        } catch (err) {
+            return null;
+        }
+    }
+
+    async function retryFailedSheets() {
+        const failed = Array.isArray(sheetLoadState.failedSheets) ? [...sheetLoadState.failedSheets] : [];
+        if (failed.length === 0 || sheetLoadState.isLoading) return;
+
+        const selectElement = document.getElementById('sheetSelect');
+        sheetLoadState.isLoading = true;
+        sheetLoadState.failedSheets = [];
+        if (typeof refreshActiveSearch === 'function') refreshActiveSearch();
+
+        const stillFailed = [];
+        const rawCsvMap = {};
+        try {
+            const prev = JSON.parse(localStorage.getItem(WORD_CACHE_STORAGE_KEY) || '{}');
+            if (prev && prev.sheets) Object.assign(rawCsvMap, prev.sheets);
+        } catch (e) {}
+
+        await Promise.all(failed.map(async (sheetKey) => {
+            const url = SHEETS_CONFIG[sheetKey];
+            if (!url) return;
+            const optElement = Array.from(selectElement.options).find(o => o.value === sheetKey);
+            const catName = optElement ? optElement.text : sheetKey;
+            try {
+                const text = await fetchSheetTextWithRetry(url, 2);
+                const sheetWords = parseSheetWordsFromCSV(sheetKey, catName, text);
+                if (sheetWords.length > 0) {
+                    sheetDataCache[sheetKey] = sheetWords;
+                    rawCsvMap[sheetKey] = text;
+                }
+            } catch (err) {
+                stillFailed.push(sheetKey);
+            }
+        }));
+
+        rebuildGlobalWordIndices(sheetDataCache);
+        saveWordCacheToStorage(rawCsvMap);
+        sheetLoadState.isLoading = false;
+        sheetLoadState.failedSheets = stillFailed;
+        sheetLoadState.loadedCount = sheetLoadState.totalCount - stillFailed.length;
+        updateHUDLevel();
+        if (typeof refreshActiveSearch === 'function') refreshActiveSearch();
+    }
+
     async function preloadAllCategories() {
         const selectElement = document.getElementById('sheetSelect');
         const now = new Date();
@@ -2385,114 +2612,99 @@
             dateTagEl.textContent = `📢 今日必學・${dateString}`;
         }
 
-        allSearchableWords = [];
-        sheetDataCache = {};
+        const totalSheets = Object.keys(SHEETS_CONFIG).length;
+        sheetLoadState = {
+            isLoading: true,
+            loadedCount: 0,
+            totalCount: totalSheets,
+            failedSheets: [],
+            usingCache: false
+        };
 
+        // 1) 若本機已有快取，先秒開介面與搜尋，背景再同步最新 Google 試算表
+        const restored = restoreWordCacheFromStorage(selectElement);
         let hasLoadedFirstBatch = false;
+        const freshRawCsvMap = restored ? { ...restored.rawSheets } : {};
+
+        if (restored) {
+            sheetDataCache = restored.cache;
+            rebuildGlobalWordIndices(sheetDataCache);
+            sheetLoadState.usingCache = true;
+            hasLoadedFirstBatch = true;
+            buildSpeakingSentencePool();
+            pickDailyFiveWords(dateString);
+            updateHUDLevel();
+            loadSheetData(selectElement.value);
+            if (typeof refreshActiveSearch === 'function') refreshActiveSearch();
+        } else {
+            allSearchableWords = [];
+            sheetDataCache = {};
+        }
+
+        const freshSheetDataCache = {};
+        const failedSheets = [];
 
         const promises = Object.entries(SHEETS_CONFIG).map(async ([sheetKey, url]) => {
             const optElement = Array.from(selectElement.options).find(o => o.value === sheetKey);
             const catName = optElement ? optElement.text : sheetKey;
 
             try {
-                const res = await fetch(url);
-                const text = await res.text();
-                const parsedData = parseCSVText(text);
+                const text = await fetchSheetTextWithRetry(url, 2);
+                const sheetWords = parseSheetWordsFromCSV(sheetKey, catName, text);
 
-                if (parsedData.length >= 2) {
-                    const headers = parsedData[0];
-                    const sheetWords = [];
+                if (sheetWords.length > 0) {
+                    freshSheetDataCache[sheetKey] = sheetWords;
+                    freshRawCsvMap[sheetKey] = text;
 
-                    const row2 = parsedData[1] || [];
-                    const row3 = parsedData[2] || [];
-                    
-                    const isDualRowIntro = row2.length > 0 && row2.some(c => c.includes('定義與功能') || c.includes('我是誰？') || c.includes('平假名') || c.includes('核心定義'));
-                    const isSingleRowIntro = !isDualRowIntro && row2.length > 0 && row2[0] && (row2[0].includes('特色') || row2[0].includes('定義') || row2[0].includes('文法中') || row2[0].includes('像中文的') || row2[0].includes('計數系統'));
+                    if (!sheetLoadState.usingCache) {
+                        sheetDataCache[sheetKey] = sheetWords;
+                        rebuildGlobalWordIndices(sheetDataCache);
 
-                    let dataStartIndex = 1;
-
-                    if (isDualRowIntro && row3.length > 0) {
-                        const introItem = {
-                            jp: row3[0] || catName,
-                            kanji: '',
-                            level: '觀念導讀',
-                            type: catName,
-                            rawCols: row3,
-                            rawHeaders: row2,
-                            catKey: sheetKey,
-                            catName: catName,
-                            isIntroCard: true,
-                            isStructuredIntro: true,
-                            introHeaders: row2,
-                            introValues: row3
-                        };
-                        sheetWords.push(introItem);
-                        dataStartIndex = 3;
-                    } else if (isSingleRowIntro) {
-                        const introItem = {
-                            jp: `📖 ${catName}・核心觀念`,
-                            kanji: '',
-                            level: '觀念導讀',
-                            type: catName,
-                            rawCols: row2,
-                            rawHeaders: headers,
-                            catKey: sheetKey,
-                            catName: catName,
-                            isIntroCard: true,
-                            introContent: row2[0]
-                        };
-                        sheetWords.push(introItem);
-                        dataStartIndex = 2;
-                    }
-
-                    const dataRows = parsedData.slice(dataStartIndex);
-
-                    dataRows.forEach(cols => {
-                        const wordTitle = cols[0] || '';
-                        if (wordTitle && wordTitle.trim() !== '') {
-                            const item = {
-                                jp: wordTitle,
-                                kanji: cols[1] || '',
-                                level: cols[2] || '',
-                                type: cols[3] || '',
-                                rawCols: cols,
-                                rawHeaders: headers,
-                                catKey: sheetKey,
-                                catName: catName
-                            };
-                            if (isValidWord(item)) {
-                                sheetWords.push(item);
-
-                                // sheet21 已整合成「文法頁專題指南」：
-                                // 保留 sheetDataCache 供指南讀取，但不再混入綜合大亂鬥／搜尋／測驗。
-                                if (sheetKey !== 'sheet21' && sheetKey !== 'sheet24' && sheetKey !== 'sheet25') {
-                                    globalWordCategoryMap[item.jp] = catName;
-                                    globalWordDataMap[item.jp] = item;
-                                    allSearchableWords.push(item);
-                                }
-                            }
+                        if (!hasLoadedFirstBatch) {
+                            hasLoadedFirstBatch = true;
+                            loadSheetData(selectElement.value);
                         }
-                    });
-
-                    sheetDataCache[sheetKey] = sheetWords;
-
-                    if (!hasLoadedFirstBatch && sheetWords.length > 0) {
-                        hasLoadedFirstBatch = true;
-                        loadSheetData(document.getElementById('sheetSelect').value);
+                        if (typeof refreshActiveSearch === 'function') refreshActiveSearch();
                     }
                 }
-            } catch (err) {}
+            } catch (err) {
+                failedSheets.push(sheetKey);
+                if (sheetDataCache[sheetKey]) {
+                    freshSheetDataCache[sheetKey] = sheetDataCache[sheetKey];
+                }
+            } finally {
+                sheetLoadState.loadedCount++;
+                if (!sheetLoadState.usingCache && typeof refreshActiveSearch === 'function') {
+                    refreshActiveSearch();
+                }
+            }
         });
 
         await Promise.all(promises);
 
-        sheetDataCache['all'] = [...allSearchableWords];
+        Object.entries(freshSheetDataCache).forEach(([k, v]) => {
+            sheetDataCache[k] = v;
+        });
+        rebuildGlobalWordIndices(sheetDataCache);
+        saveWordCacheToStorage(freshRawCsvMap);
+
+        sheetLoadState.isLoading = false;
+        sheetLoadState.failedSheets = failedSheets;
+
         buildSpeakingSentencePool();
         if (currentMode === 'speaking' && !currentSpeakingSentence && speakingSentencePool.length) nextSpeakingSentence(null, false);
         pickDailyFiveWords(dateString);
         updateHUDLevel();
 
-        loadSheetData(document.getElementById('sheetSelect').value);
+        // 若使用者還沒點選特定字卡，且尚未載入過快取（或目前卡片為空），才重新渲染卡片列表
+        if ((!sheetLoadState.usingCache && !userHasSelectedCard) || currentList.length === 0) {
+            loadSheetData(selectElement.value);
+        }
+
+        // 所有分頁載入完成後，若搜尋框仍有關鍵字，立即重搜更新下拉結果！
+        if (typeof refreshActiveSearch === 'function') {
+            refreshActiveSearch();
+        }
         checkSurpriseBossTrigger();
     }
 
@@ -2534,16 +2746,17 @@
         marqueeEl.innerHTML = `${itemsHtml} &nbsp;&nbsp;&nbsp;&nbsp; ${itemsHtml}`;
     }
 
-    function jumpToCategory(sheetKey, targetWordJp = null) {
+    function jumpToCategory(sheetKey, targetWordJp = null, targetWordKanji = '') {
         playPageFlipSound();
+        if (targetWordJp) userHasSelectedCard = true;
         setMode('review');
         const select = document.getElementById('sheetSelect');
         select.value = sheetKey;
         document.getElementById('flashcard').classList.remove('is-flipped');
-        loadSheetData(sheetKey, targetWordJp);
+        loadSheetData(sheetKey, targetWordJp, targetWordKanji);
     }
 
-    function loadSheetData(urlKey, targetWordJp = null) {
+    function loadSheetData(urlKey, targetWordJp = null, targetWordKanji = '') {
         let sourceData = [];
 
         if (urlKey === 'all') {
@@ -2579,7 +2792,13 @@
         }
 
         if (targetWordJp) {
-            const foundIndex = currentList.findIndex(item => item.jp === targetWordJp);
+            let foundIndex = -1;
+            if (targetWordKanji) {
+                foundIndex = currentList.findIndex(item => item.jp === targetWordJp && item.kanji === targetWordKanji);
+            }
+            if (foundIndex === -1) {
+                foundIndex = currentList.findIndex(item => item.jp === targetWordJp);
+            }
             currentIndex = (foundIndex !== -1) ? foundIndex : 0;
         } else {
             currentIndex = 0;
@@ -3514,10 +3733,22 @@
     // 🐣 五十音與手寫板核心模組
 
     function getWordZhText(wordObj) {
-        if (!wordObj || !wordObj.rawHeaders) return '';
-        const idx = wordObj.rawHeaders.findIndex(h => h.includes('意思') || h.includes('中文'));
-        if (idx !== -1 && wordObj.rawCols[idx]) return wordObj.rawCols[idx];
-        return wordObj.rawCols[4] || wordObj.rawCols[2] || '';
+        if (!wordObj || !wordObj.rawHeaders || !wordObj.rawCols) return '';
+        const headers = wordObj.rawHeaders;
+        const cols = wordObj.rawCols;
+        const idx = headers.findIndex(h => /中文意思|意思|中文翻譯|翻譯|定義|功能|語意|意義|解釋/i.test(String(h || '')));
+        if (idx !== -1) {
+            return String(cols[idx] || '').trim();
+        }
+        // 僅在該分頁完全沒有「意思／翻譯」表頭時才做 fallback，且絕不回傳優先度／星等欄位
+        for (const fallbackIdx of [4, 2]) {
+            const h = String(headers[fallbackIdx] || '');
+            const val = String(cols[fallbackIdx] || '').trim();
+            if (!val) continue;
+            if (/優先度|星等/i.test(h) || /[★☆]/.test(val)) continue;
+            return val;
+        }
+        return '';
     }
 
 
@@ -3660,11 +3891,12 @@
             let itemsHtml = '';
             wordsArray.forEach(item => {
                 const zhText = getWordZhText(item.wordObj);
-                let kanjiText = item.wordJp;
-                if (item.wordObj && item.wordObj.kanji && item.wordObj.kanji !== item.wordJp) {
-                    kanjiText = /[a-zA-Z]/.test(item.wordObj.kanji) ? `${item.wordJp} (${item.wordObj.kanji})` : `${item.wordObj.kanji} (${item.wordJp})`;
+                const displayJp = (item.wordObj && item.wordObj.jp) ? item.wordObj.jp : item.wordJp.split('｜')[0];
+                let kanjiText = displayJp;
+                if (item.wordObj && item.wordObj.kanji && item.wordObj.kanji !== displayJp) {
+                    kanjiText = /[a-zA-Z]/.test(item.wordObj.kanji) ? `${displayJp} (${item.wordObj.kanji})` : `${item.wordObj.kanji} (${displayJp})`;
                 }
-                const safeWordJp = item.wordJp.replace(/'/g, "\\'");
+                const safeWordJp = displayJp.replace(/'/g, "\\'");
                 const encodedWordJp = encodeURIComponent(item.wordJp);
 
                 itemsHtml += `
@@ -4355,7 +4587,7 @@
 
         current.hasReadThisTime = false;
         
-        const progress = getProgress(current.jp);
+        const progress = getProgress(current);
         document.getElementById('card-progress').textContent = `👀 翻閱: ${progress.read} 次 | 🏆 測驗答對: ${progress.quiz} 次`;
         
         const fixedCounter = document.getElementById('card-counter-fixed');
@@ -6624,9 +6856,9 @@
             try {
                 const current = currentList[currentIndex];
                 if (current && !current.hasReadThisTime && !current.isIntroCard) {
-                    saveProgress(current.jp, 'read');
+                    saveProgress(current, 'read');
                     current.hasReadThisTime = true;
-                    const progress = getProgress(current.jp);
+                    const progress = getProgress(current);
                     const progressEl = document.getElementById('card-progress');
                     if (progressEl) {
                         progressEl.textContent = `👀 翻閱: ${progress.read} 次 | 🏆 測驗答對: ${progress.quiz} 次`;
