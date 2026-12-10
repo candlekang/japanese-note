@@ -289,7 +289,7 @@
             feedbackEl.classList.add('success');
             
             if (!currentCorrectAnswer.hasQuizzedThisTime) {
-                saveProgress(currentCorrectAnswer.jp, 'quiz');
+                saveProgress(currentCorrectAnswer, 'quiz');
                 currentCorrectAnswer.hasQuizzedThisTime = true;
             }
             

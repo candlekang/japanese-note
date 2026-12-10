@@ -265,20 +265,48 @@
         if (quizBarEl) quizBarEl.style.width = `${quizPercent}%`;
     }
 
-    function getProgress(wordJp) {
-        const key = `jp_progress_${wordJp}`;
-        const data = localStorage.getItem(key);
-        return data ? JSON.parse(data) : { read: 0, quiz: 0 };
+    function getWordProgressId(wordOrJp) {
+        if (!wordOrJp) return '';
+        if (typeof wordOrJp === 'string') return wordOrJp;
+        const jp = String(wordOrJp.jp || '').trim();
+        if (!jp) return '';
+        if (typeof duplicateWordJpSet !== 'undefined' && duplicateWordJpSet && duplicateWordJpSet.has(jp)) {
+            const disambiguator = String(wordOrJp.kanji || wordOrJp.catKey || '').trim();
+            if (disambiguator && disambiguator !== jp) {
+                return `${jp}｜${disambiguator}`;
+            }
+            if (wordOrJp.catKey) {
+                return `${jp}｜${wordOrJp.catKey}`;
+            }
+        }
+        return jp;
     }
 
-    function saveProgress(wordJp, type) {
-        const key = `jp_progress_${wordJp}`;
-        const progress = getProgress(wordJp);
+    function getProgress(wordOrJp) {
+        const progressId = getWordProgressId(wordOrJp);
+        if (!progressId) return { read: 0, quiz: 0 };
+        const key = `jp_progress_${progressId}`;
+        const data = localStorage.getItem(key);
+        if (data) return JSON.parse(data);
+
+        // 相容舊資料：同形字尚未分開儲存前，先讀取舊版 jp_progress_${jp}
+        if (typeof wordOrJp === 'object' && wordOrJp && wordOrJp.jp && progressId !== wordOrJp.jp) {
+            const legacyData = localStorage.getItem(`jp_progress_${wordOrJp.jp}`);
+            if (legacyData) return JSON.parse(legacyData);
+        }
+        return { read: 0, quiz: 0 };
+    }
+
+    function saveProgress(wordOrJp, type) {
+        const progressId = getWordProgressId(wordOrJp);
+        if (!progressId) return;
+        const key = `jp_progress_${progressId}`;
+        const progress = getProgress(wordOrJp);
         const isFirstRead = (type === 'read' && progress.read === 0);
 
         if (type === 'read') {
             progress.read++;
-            recordTodayLearnedWord(wordJp);
+            recordTodayLearnedWord(progressId);
         }
         if (type === 'quiz') progress.quiz++;
         localStorage.setItem(key, JSON.stringify(progress));
