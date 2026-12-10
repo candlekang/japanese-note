@@ -1,0 +1,1210 @@
+/*
+ * v10.48.0-local｜🎴 京都活版印刷・日本語帳（手機優先＋全功能完整保留）
+ * 材質：和紙微格線原稿紙、朱紅印章（#c63d35）、墨黑活版（#251f1a）、Shippori Mincho 明朝體
+ * 完整保留：全部 24 分頁資料、原本自然語音引擎 (js/audio.js)、5 大模式、RPG 系統、所有規則指南、Firebase 同步、喵喵老師
+ */
+
+/* =========================================================
+ * 1. 京都和紙底紋與基礎色票 (body.theme-kyoto)
+ * ========================================================= */
+body.theme-kyoto {
+    --bg-color: #f3ece0;
+    --card-bg: #fcf9f2;
+    --primary: #c63d35;
+    --primary-dark: #9e2a24;
+    --text-main: #251f1a;
+    --text-sub: #7d6d5b;
+    --border-color: #d5c7b2;
+    --shadow: 0 14px 30px rgba(58, 44, 28, 0.11);
+    background-color: #f3ece0;
+    background-image:
+        linear-gradient(to right, rgba(164, 146, 120, 0.13) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(164, 146, 120, 0.13) 1px, transparent 1px);
+    background-size: 26px 26px;
+    color: #251f1a;
+    padding: 14px 14px 96px;
+}
+
+/* 標題列：朱紅「康」字印章 ＋ 明朝體日本語帳 */
+.kyoto-brand-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.kyoto-hanko {
+    display: none;
+    width: 32px;
+    height: 32px;
+    border: 2px solid #c63d35;
+    border-radius: 6px;
+    color: #c63d35;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 15px;
+    font-weight: 800;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-4deg);
+    background: rgba(198, 61, 53, 0.06);
+    flex-shrink: 0;
+}
+
+body.theme-kyoto .kyoto-hanko {
+    display: inline-flex;
+}
+
+body.theme-kyoto h1 {
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+    color: #251f1a;
+    font-size: 24px;
+    letter-spacing: 3px;
+    text-shadow: 0 1px 0 rgba(255, 253, 248, 0.9);
+    margin: 0;
+}
+
+/* 精簡和紙帳號／等級列 */
+body.theme-kyoto .auth-bar {
+    background: rgba(252, 249, 242, 0.94);
+    border: 1.5px solid #d5c7b2;
+    border-radius: 12px;
+    padding: 8px 10px;
+    box-shadow: 0 6px 16px rgba(58, 44, 28, 0.07);
+    margin-bottom: 8px;
+    gap: 6px;
+}
+
+body.theme-kyoto .auth-row-top {
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+body.theme-kyoto .user-info {
+    color: #6b5b4b;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 12px;
+    min-width: 110px;
+}
+
+body.theme-kyoto .btn-auth,
+body.theme-kyoto .btn-refresh {
+    background: #fcf9f2;
+    color: #251f1a;
+    border: 1px solid #d5c7b2;
+    border-radius: 8px;
+    font-size: 11.5px;
+    padding: 4px 8px;
+    box-shadow: 0 2px 0 #dfd2bf;
+}
+
+body.theme-kyoto .btn-auth:hover,
+body.theme-kyoto .btn-refresh:hover {
+    background: #f4ece0;
+    border-color: #c63d35;
+}
+
+body.theme-kyoto .rpg-level-bar {
+    background: #f5eee2;
+    border: 1px solid #dfd2bf;
+    border-radius: 8px;
+    padding: 4px 8px;
+}
+
+body.theme-kyoto .rpg-title-badge {
+    color: #c63d35;
+    background: rgba(198, 61, 53, 0.09);
+    border-color: rgba(198, 61, 53, 0.25);
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+    font-weight: 800;
+}
+
+body.theme-kyoto .rpg-exp-bar-bg {
+    background: #e8decb;
+    border-color: #d5c7b2;
+}
+
+body.theme-kyoto .rpg-exp-bar-fill {
+    background: linear-gradient(90deg, #c63d35 0%, #d97706 100%);
+}
+
+body.theme-kyoto .rpg-exp-text,
+body.theme-kyoto .rpg-info-icon {
+    color: #6b5b4b;
+}
+
+/* 今日必學跑馬燈：活版紙條感 */
+body.theme-kyoto .marquee-box {
+    background: #fcf9f2;
+    border: 1.5px solid #d5c7b2;
+    border-radius: 10px;
+    color: #3a3027;
+    box-shadow: 0 4px 12px rgba(58, 44, 28, 0.06);
+    margin-bottom: 8px;
+}
+
+body.theme-kyoto .marquee-tag {
+    background: #c63d35;
+    color: #fcf9f2;
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+    letter-spacing: 0.5px;
+}
+
+body.theme-kyoto .marquee-item {
+    color: #3a3027;
+}
+
+/* 頂部快捷功能鈕列（今日運勢 / 喵喵 / 聖誕切換） */
+body.theme-kyoto .fortune-launch-row {
+    gap: 6px;
+    margin-bottom: 2px;
+}
+
+body.theme-kyoto .fortune-launch-btn {
+    background: #251f1a;
+    color: #fcf9f2;
+    border: 1.5px solid #251f1a;
+    box-shadow: 0 3px 0 #9b8873;
+    font-size: 12px;
+    padding: 5px 12px;
+}
+
+body.theme-kyoto .meow-dock-toggle,
+body.theme-kyoto .xmas-mini-toggle {
+    background: #fcf9f2;
+    color: #4a3f35;
+    border: 1.5px solid #d5c7b2;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #dfd2bf;
+    font-family: inherit;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+body.theme-kyoto .meow-dock-toggle:hover,
+body.theme-kyoto .xmas-mini-toggle:hover {
+    border-color: #c63d35;
+    transform: translateY(-1px);
+}
+
+/* 控制面板（搜尋＋分類＋規則指南）：俐落和紙盒 */
+body.theme-kyoto .control-panel {
+    background: #fcf9f2;
+    border: 1.5px solid #d5c7b2;
+    border-radius: 14px;
+    padding: 10px 12px;
+    box-shadow: 0 8px 20px rgba(58, 44, 28, 0.07);
+    margin-bottom: 12px;
+}
+
+body.theme-kyoto .search-input,
+body.theme-kyoto #sheetSelect {
+    background: #f5eee2;
+    border: 1.5px solid #d8cbb8;
+    border-radius: 10px;
+    color: #251f1a;
+}
+
+body.theme-kyoto .search-input::placeholder {
+    color: #8c7a66;
+}
+
+body.theme-kyoto .search-input:focus,
+body.theme-kyoto #sheetSelect:focus {
+    background: #fcf9f2;
+    border-color: #c63d35;
+    box-shadow: 0 0 0 3px rgba(198, 61, 53, 0.12);
+}
+
+body.theme-kyoto .search-results-dropdown {
+    background: #fcf9f2;
+    border: 1.5px solid #c63d35;
+    box-shadow: 0 14px 32px rgba(58, 44, 28, 0.16);
+}
+
+body.theme-kyoto .search-result-item {
+    border-bottom-color: #ece2d2;
+}
+
+body.theme-kyoto .search-result-item:hover {
+    background: #f5eee2;
+}
+
+body.theme-kyoto .search-result-cat {
+    background: rgba(198, 61, 53, 0.1);
+    color: #c63d35;
+}
+
+/* =========================================================
+ * 2. 京都活版印刷主角字卡（和紙雙層朱紅內框＋明朝大字）
+ * ========================================================= */
+body.theme-kyoto .card-face {
+    background: #fcf9f2;
+    border: 1.5px solid #d5c7b2;
+    border-radius: 4px 20px 4px 20px;
+    box-shadow:
+        0 16px 34px rgba(58, 44, 28, 0.12),
+        inset 0 0 0 6px #f7f1e5,
+        inset 0 0 0 7px rgba(198, 61, 53, 0.24);
+}
+
+body.theme-kyoto .card-counter-fixed {
+    background: #f5eee2;
+    color: #7d6d5b;
+    border: 1px solid #d8cbb8;
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+    font-weight: 800;
+}
+
+body.theme-kyoto .badge {
+    border: 1px solid rgba(198, 61, 53, 0.45);
+    background: rgba(198, 61, 53, 0.08);
+    color: #c63d35;
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+    letter-spacing: 1px;
+}
+
+body.theme-kyoto .front-main-title {
+    font-family: 'Shippori Mincho', 'Noto Sans JP', serif;
+    color: #1c1713;
+    letter-spacing: 3px;
+}
+
+body.theme-kyoto .front-sub-title {
+    font-family: 'Shippori Mincho', 'Noto Sans JP', serif;
+    color: #c63d35;
+    letter-spacing: 2px;
+}
+
+body.theme-kyoto .front-mean-box {
+    background: #f5eee2;
+    border: 1px solid #dfd2bf;
+    color: #251f1a;
+}
+
+/* 京都版已有下方單手「🔊 聆聽發音」大按鍵，隱藏字卡內重複的發音鈕讓正面更純粹 */
+body.theme-kyoto #btn-card-tts {
+    display: none !important;
+}
+
+body.theme-kyoto .btn-tts {
+    background: #251f1a;
+    color: #fcf9f2;
+    border: 1.5px solid #251f1a;
+    border-radius: 12px;
+    box-shadow: 0 3px 0 #9b8873;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+body.theme-kyoto .btn-tts:hover {
+    background: #c63d35;
+    border-color: #c63d35;
+    box-shadow: 0 3px 0 #7f1d1d;
+}
+
+body.theme-kyoto .progress-text {
+    background: #f5eee2;
+    border: 1px solid #e2d6c3;
+    color: #6b5b4b;
+}
+
+body.theme-kyoto .hint {
+    color: #9b8873;
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+    letter-spacing: 1px;
+}
+
+body.theme-kyoto .card-nav-arrow {
+    background: rgba(252, 249, 242, 0.92);
+    border: 1.5px solid #d5c7b2;
+    color: #251f1a;
+    box-shadow: 0 3px 8px rgba(58, 44, 28, 0.12);
+}
+
+/* 手機單手拇指操作列（就在字卡正下方，單手爽翻！） */
+.kyoto-thumb-bar {
+    display: none;
+    grid-template-columns: 56px 1fr 56px;
+    gap: 10px;
+    margin-top: 12px;
+    width: 100%;
+}
+
+body.theme-kyoto .kyoto-thumb-bar {
+    display: grid;
+}
+
+.kyoto-thumb-btn {
+    height: 48px;
+    border-radius: 12px;
+    border: 1.5px solid #d5c7b2;
+    background: #fcf9f2;
+    color: #251f1a;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #d5c7b2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: 'Noto Sans TC', sans-serif;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.kyoto-thumb-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #d5c7b2;
+}
+
+.kyoto-thumb-btn.primary {
+    background: #251f1a;
+    color: #fcf9f2;
+    border-color: #251f1a;
+    box-shadow: 0 3px 0 #9b8873;
+}
+
+.kyoto-thumb-btn.primary:active {
+    box-shadow: 0 1px 0 #9b8873;
+}
+
+body.theme-kyoto .btn-unlock-more {
+    background: rgba(198, 61, 53, 0.08);
+    color: #c63d35;
+    border: 1.5px dashed rgba(198, 61, 53, 0.45);
+    border-radius: 12px;
+    margin-top: 10px;
+}
+
+/* =========================================================
+ * 3. 其他 4 大模式（測驗／菜雞互啄／口說跟讀／學習進度）統一和紙質感
+ * ========================================================= */
+body.theme-kyoto #quiz-section,
+body.theme-kyoto #kana-section,
+body.theme-kyoto #speaking-section,
+body.theme-kyoto #stats-section,
+body.theme-kyoto .quiz-container,
+body.theme-kyoto .writing-container,
+body.theme-kyoto .speaking-container,
+body.theme-kyoto .stats-container {
+    background: #fcf9f2 !important;
+    border: 1.5px solid #d5c7b2 !important;
+    border-radius: 4px 18px 4px 18px !important;
+    box-shadow: 0 12px 28px rgba(58, 44, 28, 0.09) !important;
+}
+
+body.theme-kyoto #stats-section h2,
+body.theme-kyoto #stats-section h3 {
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif !important;
+    color: #251f1a !important;
+}
+
+body.theme-kyoto .quest-board {
+    background: #f6efe2 !important;
+    border: 1.5px solid #d8c7b0 !important;
+    border-left: 4px solid #c63d35 !important;
+    border-radius: 12px !important;
+    color: #251f1a !important;
+    box-shadow: 0 4px 12px rgba(58, 44, 28, 0.06) !important;
+}
+
+body.theme-kyoto .quest-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px dashed #d5c7b2 !important;
+    padding-bottom: 10px;
+}
+
+body.theme-kyoto .quest-title {
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif !important;
+    color: #251f1a !important;
+    font-size: 14.5px !important;
+    font-weight: 800;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 6px;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+body.theme-kyoto #quest-date-indicator {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #7d6d5b !important;
+    white-space: nowrap;
+}
+
+body.theme-kyoto .btn-quest-setting {
+    background: #fcf9f2 !important;
+    color: #251f1a !important;
+    border: 1px solid #d5c7b2 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 0 #dfd2bf !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-weight: 700;
+}
+
+body.theme-kyoto .btn-quest-setting:hover {
+    border-color: #c63d35 !important;
+    color: #c63d35 !important;
+}
+
+body.theme-kyoto .quest-info {
+    color: #3a3027 !important;
+    font-weight: 700;
+}
+
+body.theme-kyoto .quest-bar-bg {
+    background: #e8decb !important;
+    border: 1px solid #d5c7b2 !important;
+}
+
+body.theme-kyoto .quest-bar-fill {
+    background: linear-gradient(90deg, #c63d35 0%, #d97706 100%) !important;
+}
+
+body.theme-kyoto .quest-bar-fill.quiz {
+    background: linear-gradient(90deg, #4a6b52 0%, #6b8e72 100%) !important;
+}
+
+body.theme-kyoto .feedback-box,
+body.theme-kyoto .feedback-card,
+body.theme-kyoto .feedback-banner,
+body.theme-kyoto .app-feedback-card {
+    background: #fcf9f2 !important;
+    border: 1.5px solid #d5c7b2 !important;
+    color: #4a3f35 !important;
+    box-shadow: 0 6px 16px rgba(58, 44, 28, 0.07) !important;
+}
+
+body.theme-kyoto .app-version-footer,
+body.theme-kyoto .app-version-footer * {
+    color: #7d6d5b;
+}
+
+/* 桌機／手機模式切換鈕：京都和紙朱紅風格 */
+body.theme-kyoto .control-panel .button-group button {
+    background: #f5eee2;
+    color: #5c4e41;
+    border: 1px solid #dfd2bf;
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+    font-weight: 800;
+}
+
+body.theme-kyoto .control-panel .button-group button.active {
+    background: #c63d35;
+    color: #fcf9f2;
+    border-color: #9e2a24;
+    box-shadow: 0 3px 10px rgba(198, 61, 53, 0.28);
+}
+
+/* 手機版底部固定和紙導覽列 */
+@media (max-width: 959px) {
+    body.theme-kyoto .control-panel .button-group {
+        background: rgba(252, 249, 242, 0.96);
+        border: 1.5px solid #d5c7b2;
+        box-shadow: 0 -4px 20px rgba(58, 44, 28, 0.14);
+        border-radius: 18px;
+    }
+
+    body.theme-kyoto .control-panel .button-group button {
+        background: transparent;
+        border-color: transparent;
+        color: #7d6d5b;
+        font-size: 10.5px;
+        line-height: 1.2;
+        padding: 6px 2px;
+        white-space: normal;
+        word-break: keep-all;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+    }
+
+    body.theme-kyoto .control-panel .button-group button.active {
+        background: rgba(198, 61, 53, 0.12);
+        color: #c63d35;
+        border-color: rgba(198, 61, 53, 0.35);
+        box-shadow: none;
+    }
+
+    body.theme-kyoto .meow-teacher-roamer {
+        width: 56px !important;
+        height: 66px !important;
+        bottom: 78px !important;
+        right: 4px !important;
+    }
+
+    /* 手機上已有底部拇指鍵，卡片兩側小箭頭收掉更清爽，並收緊字卡高度避免底部大片留白 */
+    body.theme-kyoto .card-nav-arrow {
+        display: none;
+    }
+
+    body.theme-kyoto #review-section .card-container {
+        height: 375px;
+        margin-bottom: 8px;
+    }
+}
+
+/* 桌機版寬螢幕雙欄：左欄控制＋右欄京都大字卡 */
+@media (min-width: 960px) {
+    body.theme-kyoto {
+        padding: 28px 28px 40px;
+    }
+
+    body.theme-kyoto .kbd-shortcut-hint {
+        color: #7d6d5b;
+    }
+
+    body.theme-kyoto .kbd-shortcut-hint kbd {
+        background: #fcf9f2;
+        border-color: #d5c7b2;
+        color: #251f1a;
+    }
+}
+
+
+/* =========================================================
+ * 4. 全面統一字卡正面／背面所有子色塊（消除螢光藍／紫／桃紅衝突）
+ * ========================================================= */
+body.theme-kyoto .kanji-title {
+    font-family: 'Shippori Mincho', 'Noto Sans JP', serif;
+    color: #1c1713;
+    border-bottom: 1.5px dashed #d5c7b2;
+    letter-spacing: 1.5px;
+}
+
+body.theme-kyoto .section-type-badge,
+body.theme-kyoto .card-back [class*="-chip"],
+body.theme-kyoto .card-back [class*="-tag"] {
+    background: #f4ece0 !important;
+    color: #8c4a2f !important;
+    border: 1px solid #d8c7b0 !important;
+    font-weight: 700;
+}
+
+/* 正面預覽意思框（名詞／形容詞／動詞／文法等各分頁統一和紙暖色） */
+body.theme-kyoto [class*="-front-meaning"],
+body.theme-kyoto .front-mean-box {
+    background: #f6efe2 !important;
+    border: 1px solid #dfd2bf !important;
+    border-left: 4px solid #c63d35 !important;
+    color: #3a3027 !important;
+}
+
+/* 背面「意思」區塊（取代螢光藍底） */
+body.theme-kyoto [class*="-back-meaning"] {
+    background: #f6efe2 !important;
+    border: 1px solid #dfd2bf !important;
+    border-left: 4px solid #c63d35 !important;
+    border-radius: 10px;
+}
+
+body.theme-kyoto [class*="-back-meaning-title"] {
+    color: #c63d35 !important;
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+}
+
+body.theme-kyoto [class*="-back-meaning-text"] {
+    color: #1c1713 !important;
+}
+
+/* 背面「最常搭配／文法規則／反義詞／補充說明」（取代螢光紫與亮黃） */
+body.theme-kyoto .grammar-rule-card,
+body.theme-kyoto [class*="-antonym-block"],
+body.theme-kyoto [class*="-collocation"],
+body.theme-kyoto [class*="-usage-block"],
+body.theme-kyoto [class*="-grammar-block"],
+body.theme-kyoto .notes-block {
+    background: #eff3ec !important;
+    border: 1px solid #cfd8c9 !important;
+    border-left: 4px solid #4a6b52 !important;
+    border-radius: 10px;
+}
+
+body.theme-kyoto .grammar-rule-title,
+body.theme-kyoto [class*="-antonym-title"],
+body.theme-kyoto .notes-title {
+    color: #3a5a42 !important;
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+}
+
+body.theme-kyoto .grammar-rule-content,
+body.theme-kyoto [class*="-antonym-text"],
+body.theme-kyoto .notes-content {
+    color: #251f1a !important;
+}
+
+/* 背面「例句」區塊（溫潤和紙底＋焙茶紅棕左線） */
+body.theme-kyoto .example-block {
+    background: #faf5ea !important;
+    border: 1px solid #dfd2bf !important;
+    border-left: 4px solid #8c5e3c !important;
+    border-radius: 10px;
+}
+
+body.theme-kyoto .example-jp-line {
+    color: #1c1713 !important;
+}
+
+body.theme-kyoto .example-zh-line {
+    color: #7d6d5b !important;
+}
+
+/* 例句「🔊 朗讀」小按鈕（取代螢光桃紅，改為京都墨黑／朱紅印章感） */
+body.theme-kyoto .btn-tts-small {
+    background: rgba(198, 61, 53, 0.08) !important;
+    color: #c63d35 !important;
+    border: 1.5px solid rgba(198, 61, 53, 0.45) !important;
+    border-radius: 999px;
+    box-shadow: none;
+}
+
+body.theme-kyoto .btn-tts-small:hover {
+    background: #c63d35 !important;
+    color: #fcf9f2 !important;
+    border-color: #c63d35 !important;
+}
+
+/* 形容詞／動詞變化折疊鈕 */
+body.theme-kyoto .adj-conj-toggle,
+body.theme-kyoto .verb-conj-toggle,
+body.theme-kyoto [class*="-conj-toggle"] {
+    background: #f5eee2 !important;
+    color: #3a3027 !important;
+    border: 1px solid #d5c7b2 !important;
+}
+
+/* =========================================================
+ * 5. 全面統一所有彈窗（等級指南／今日運勢／規則指南／回報／喵喵／大魔王）
+ * ========================================================= */
+body.theme-kyoto .modal-overlay {
+    background: rgba(37, 31, 26, 0.56);
+    backdrop-filter: blur(5px);
+}
+
+body.theme-kyoto .modal-box {
+    background: #fcf9f2 !important;
+    border: 1.5px solid #d5c7b2 !important;
+    border-radius: 6px 20px 6px 20px !important;
+    box-shadow:
+        0 20px 48px rgba(37, 31, 26, 0.28),
+        inset 0 0 0 5px #f7f1e5,
+        inset 0 0 0 6px rgba(198, 61, 53, 0.2) !important;
+    color: #251f1a !important;
+}
+
+body.theme-kyoto .modal-header {
+    background: #f5eee2 !important;
+    border-bottom: 1.5px solid #dfd2bf !important;
+}
+
+body.theme-kyoto .modal-title {
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif !important;
+    color: #251f1a !important;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+body.theme-kyoto .btn-modal-close {
+    color: #7d6d5b !important;
+}
+
+body.theme-kyoto .btn-modal-close:hover {
+    color: #c63d35 !important;
+    background: rgba(198, 61, 53, 0.1) !important;
+}
+
+body.theme-kyoto .modal-body::-webkit-scrollbar-thumb {
+    background: #d5c7b2;
+}
+
+/* 等級指南 (#rankGuideModal) 專屬京都和紙捲軸風格 */
+body.theme-kyoto .my-rank-status-card {
+    background: #f6efe2 !important;
+    border: 1.5px solid #d8c7b0 !important;
+    border-left: 4px solid #c63d35 !important;
+    font-family: 'Noto Sans TC', sans-serif;
+}
+
+body.theme-kyoto .my-rank-status-title {
+    color: #7d6d5b !important;
+}
+
+body.theme-kyoto .my-rank-status-val {
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+    color: #c63d35 !important;
+}
+
+body.theme-kyoto .my-rank-next-hint {
+    color: #8c5e3c !important;
+    font-weight: 700;
+}
+
+/* 等級指南內的大魔王同步率資訊卡 (.dynamic-boss-box) */
+body.theme-kyoto .dynamic-boss-box {
+    background: #f3ece0 !important;
+    border: 1.5px dashed rgba(198, 61, 53, 0.5) !important;
+    color: #251f1a !important;
+}
+
+body.theme-kyoto .dynamic-boss-box * {
+    color: #3a3027 !important;
+}
+
+body.theme-kyoto .dynamic-boss-box .boss-progress-row span:last-child {
+    color: #8c5e3c !important;
+    font-weight: 800;
+}
+
+body.theme-kyoto #rankGuideModal #modal-sync-rate-text {
+    color: #c63d35 !important;
+    font-weight: 900;
+}
+
+body.theme-kyoto .rank-tier-item {
+    background: #faf5ea !important;
+    border: 1px solid #dfd2bf !important;
+    color: #251f1a !important;
+}
+
+body.theme-kyoto .rank-tier-item.current {
+    background: #fff8ee !important;
+    border: 2px solid #c63d35 !important;
+    box-shadow: 0 4px 14px rgba(198, 61, 53, 0.14) !important;
+}
+
+body.theme-kyoto .rank-tier-item.unlocked {
+    border-color: #6b8e72 !important;
+    opacity: 0.92;
+}
+
+body.theme-kyoto .rank-tier-item.locked {
+    opacity: 0.65;
+}
+
+body.theme-kyoto .tier-name {
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif !important;
+    color: #251f1a !important;
+}
+
+body.theme-kyoto .tier-req {
+    font-family: 'Noto Sans TC', sans-serif !important;
+    color: #7d6d5b !important;
+}
+
+body.theme-kyoto .tier-badge-current {
+    background: #c63d35 !important;
+    color: #fcf9f2 !important;
+}
+
+/* 今日運勢 (#fortuneModal) 專屬京都神社御神籤風格 */
+body.theme-kyoto .fortune-paper {
+    background: linear-gradient(160deg, #8b2620 0%, #5c1614 100%) !important;
+    border: 1.5px solid #d9a441 !important;
+    box-shadow:
+        0 10px 24px rgba(92, 22, 20, 0.28),
+        inset 0 0 0 4px rgba(217, 164, 65, 0.22) !important;
+    color: #fcf9f2 !important;
+}
+
+body.theme-kyoto .fortune-kicker {
+    color: #f3d58d !important;
+}
+
+body.theme-kyoto .fortune-rank,
+body.theme-kyoto .fortune-jp {
+    font-family: 'Shippori Mincho', serif !important;
+    color: #fffdf7 !important;
+}
+
+body.theme-kyoto .fortune-zh {
+    color: rgba(252, 249, 242, 0.88) !important;
+}
+
+body.theme-kyoto .fortune-draw-btn {
+    background: #251f1a !important;
+    color: #fcf9f2 !important;
+    border: 1.5px solid #251f1a !important;
+    box-shadow: 0 3px 0 #9b8873 !important;
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+    letter-spacing: 1px;
+}
+
+body.theme-kyoto .fortune-draw-btn:hover:not(:disabled) {
+    background: #c63d35 !important;
+    border-color: #c63d35 !important;
+    box-shadow: 0 3px 0 #7f1d1d !important;
+}
+
+body.theme-kyoto .fortune-note {
+    color: #7d6d5b !important;
+}
+
+/* 喵喵老師彈窗 & 其他規則指南彈窗統一暖紙可讀性 */
+body.theme-kyoto .meow-pet-name {
+    color: #c63d35 !important;
+}
+
+body.theme-kyoto .meow-pet-stage {
+    color: #7d6d5b !important;
+}
+
+body.theme-kyoto .meow-pet-exp-card {
+    background: #f5eee2 !important;
+    border-color: #d5c7b2 !important;
+    color: #251f1a !important;
+}
+
+body.theme-kyoto .meow-pet-exp-top {
+    color: #251f1a !important;
+}
+
+
+/* =========================================================
+ * 6. 喵喵老師全面升級：60fps 流暢呼吸／連貫動態＋點擊展開和紙互動列＋不切邊氣泡
+ * ========================================================= */
+
+/* 平時持續 60fps 微微呼吸與輕擺，徹底告別僵硬靜止感 */
+.meow-teacher-sprite {
+    animation: meowIdleBreathe 3.2s ease-in-out infinite;
+    will-change: transform;
+}
+
+.meow-teacher-sprite.meow-frame-pop {
+    animation: meowFramePop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), meowIdleBreathe 3.2s ease-in-out 0.24s infinite;
+}
+
+.meow-teacher-roamer.meow-walking .meow-teacher-sprite {
+    animation: meowWalkBob 0.38s ease-in-out infinite !important;
+}
+
+.meow-teacher-roamer.meow-lazy .meow-teacher-sprite {
+    animation: meowLazySway 2.4s ease-in-out infinite !important;
+}
+
+.meow-teacher-roamer.meow-chew .meow-teacher-sprite {
+    animation: meowChewBounce 0.34s ease-in-out 4 !important;
+}
+
+.meow-teacher-roamer.meow-purr .meow-teacher-sprite {
+    animation: meowPurrSway 0.42s ease-in-out 3 !important;
+}
+
+.meow-teacher-roamer.meow-cheer-hop .meow-teacher-sprite {
+    animation: meowCheerHop 0.42s cubic-bezier(0.28, 0.84, 0.42, 1) 3 !important;
+}
+
+@keyframes meowIdleBreathe {
+    0%, 100% { transform: scale(1, 1) translateY(0) rotate(0deg); }
+    50% { transform: scale(1.03, 0.97) translateY(1px) rotate(1.2deg); }
+}
+
+@keyframes meowFramePop {
+    0% { transform: scale(0.93, 1.07) translateY(-2px); }
+    65% { transform: scale(1.04, 0.96) translateY(1px); }
+    100% { transform: scale(1, 1) translateY(0); }
+}
+
+@keyframes meowWalkBob {
+    0%, 100% { transform: translateY(0) rotate(-3deg) scale(1, 1); }
+    50% { transform: translateY(-6px) rotate(3deg) scale(0.97, 1.04); }
+}
+
+@keyframes meowLazySway {
+    0%, 100% { transform: scale(1.02, 0.98) translateY(1px); }
+    50% { transform: scale(0.99, 1.02) translateY(0); }
+}
+
+@keyframes meowChewBounce {
+    0%, 100% { transform: scale(1, 1) translateY(0); }
+    45% { transform: scale(1.09, 0.91) translateY(2px); }
+    75% { transform: scale(0.96, 1.05) translateY(-3px); }
+}
+
+@keyframes meowPurrSway {
+    0%, 100% { transform: rotate(0deg) scale(1, 1); }
+    25% { transform: rotate(-6deg) scale(1.04, 0.97); }
+    75% { transform: rotate(6deg) scale(1.04, 0.97); }
+}
+
+@keyframes meowCheerHop {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    25% { transform: translateY(2px) scale(1.08, 0.92); }
+    60% { transform: translateY(-13px) scale(0.94, 1.08); }
+}
+
+/* 三顆＋狀態鈕平時完全收起不佔畫面，點喵喵一下才向左展開和紙膠囊列 */
+.meow-quick-actions {
+    position: absolute !important;
+    right: calc(100% + 6px) !important;
+    left: auto !important;
+    bottom: 8px !important;
+    top: auto !important;
+    width: max-content !important;
+    height: auto !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 7px;
+    border-radius: 999px;
+    background: rgba(252, 249, 242, 0.96);
+    border: 1.5px solid #d5c7b2;
+    box-shadow: 0 8px 22px rgba(37, 31, 26, 0.2);
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateX(10px) scale(0.85) !important;
+    transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0.2s ease !important;
+    z-index: 20;
+}
+
+.meow-teacher-roamer.menu-open .meow-quick-actions {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateX(0) scale(1) !important;
+}
+
+.meow-quick-actions .meow-quick-btn {
+    position: static !important;
+    transform: none !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    border: 1px solid #d8c7b0 !important;
+    background: #f5eee2 !important;
+    box-shadow: 0 2px 0 #dfd2bf !important;
+    font-size: 14px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.14s ease !important;
+}
+
+.meow-quick-actions .meow-quick-btn:hover {
+    background: #fcf9f2 !important;
+    border-color: #c63d35 !important;
+    transform: scale(1.1) !important;
+}
+
+/* 對話氣泡靠右對齊往左長，手機絕不切邊；京都版自動換和紙朱紅氣泡 */
+.meow-teacher-bubble {
+    left: auto !important;
+    right: 2px !important;
+    bottom: calc(100% + 8px) !important;
+    transform: translateY(4px) !important;
+    max-width: min(210px, 68vw) !important;
+    text-align: left !important;
+}
+
+.meow-teacher-bubble.show {
+    transform: translateY(0) !important;
+}
+
+.meow-teacher-bubble::after {
+    left: auto !important;
+    right: 20px !important;
+    transform: none !important;
+}
+
+body.theme-kyoto .meow-teacher-bubble {
+    background: #fcf9f2 !important;
+    border: 1.5px solid #c63d35 !important;
+    color: #251f1a !important;
+    box-shadow: 0 8px 20px rgba(37, 31, 26, 0.16) !important;
+    font-family: 'Noto Sans TC', sans-serif;
+}
+
+body.theme-kyoto .meow-teacher-bubble::after {
+    border-top-color: #c63d35 !important;
+}
+
+/* +EXP 浮字往上飄，不再與對話氣泡重疊 */
+.meow-teacher-exp-pop {
+    left: auto !important;
+    right: 10px !important;
+    bottom: calc(100% + 44px) !important;
+    transform: none !important;
+}
+
+
+/* =========================================================
+ * 7. 京都冬雪聖誕節慶層 (body.theme-kyoto.theme-christmas)
+ * 以京都活版印刷為基底，疊加冬夜松林、金箔朱紅、頂部燈串與輕量飄雪
+ * ========================================================= */
+body.theme-kyoto.theme-christmas {
+    background-color: #0f241d;
+    background-image:
+        radial-gradient(circle at 18% 10%, rgba(198, 61, 53, 0.22), transparent 36%),
+        radial-gradient(circle at 84% 12%, rgba(251, 191, 36, 0.16), transparent 34%),
+        linear-gradient(to right, rgba(251, 191, 36, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(251, 191, 36, 0.06) 1px, transparent 1px),
+        linear-gradient(180deg, #0b1f19 0%, #122b23 52%, #0e1e21 100%);
+    background-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px, 100% 100%;
+    padding-top: 32px;
+}
+
+body.theme-kyoto.theme-christmas .kyoto-hanko {
+    background: #b91c1c;
+    color: #fef3c7;
+    border-color: #fbbf24;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
+}
+
+body.theme-kyoto.theme-christmas h1 {
+    color: #fde68a;
+    text-shadow: 2px 2px 0 #7f1d1d, 0 0 14px rgba(251, 191, 36, 0.45);
+}
+
+body.theme-kyoto.theme-christmas .auth-bar {
+    background: rgba(16, 42, 33, 0.88);
+    border-color: rgba(251, 191, 36, 0.45);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+}
+
+body.theme-kyoto.theme-christmas .user-info,
+body.theme-kyoto.theme-christmas .rpg-exp-text,
+body.theme-kyoto.theme-christmas .rpg-info-icon {
+    color: #e7e2d9;
+}
+
+body.theme-kyoto.theme-christmas .btn-auth,
+body.theme-kyoto.theme-christmas .btn-refresh {
+    background: rgba(15, 35, 28, 0.95);
+    color: #fefce8;
+    border-color: rgba(251, 191, 36, 0.4);
+    box-shadow: none;
+}
+
+body.theme-kyoto.theme-christmas .rpg-level-bar {
+    background: rgba(11, 28, 22, 0.85);
+    border-color: rgba(251, 191, 36, 0.35);
+}
+
+body.theme-kyoto.theme-christmas .rpg-title-badge {
+    color: #fde68a;
+    background: rgba(185, 28, 28, 0.45);
+    border-color: rgba(251, 191, 36, 0.45);
+}
+
+body.theme-kyoto.theme-christmas .rpg-exp-bar-bg {
+    background: rgba(10, 22, 18, 0.9);
+    border-color: rgba(251, 191, 36, 0.35);
+}
+
+body.theme-kyoto.theme-christmas .rpg-exp-bar-fill {
+    background: repeating-linear-gradient(
+        -45deg,
+        #c63d35 0px,
+        #c63d35 8px,
+        #fbbf24 8px,
+        #fbbf24 14px,
+        #16a34a 14px,
+        #16a34a 22px
+    );
+}
+
+body.theme-kyoto.theme-christmas .marquee-box {
+    background: rgba(16, 42, 33, 0.86);
+    border-color: rgba(251, 191, 36, 0.45);
+    color: #fef3c7;
+}
+
+body.theme-kyoto.theme-christmas .marquee-item {
+    color: #fef3c7;
+}
+
+body.theme-kyoto.theme-christmas .fortune-launch-btn {
+    background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
+    border-color: #fbbf24;
+    color: #fef3c7;
+    box-shadow: 0 3px 0 #450a0a;
+}
+
+body.theme-kyoto.theme-christmas .meow-dock-toggle,
+body.theme-kyoto.theme-christmas .xmas-mini-toggle {
+    background: rgba(16, 42, 33, 0.92);
+    color: #fef3c7;
+    border-color: rgba(251, 191, 36, 0.5);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+body.theme-kyoto.theme-christmas .control-panel,
+body.theme-kyoto.theme-christmas .card-face,
+body.theme-kyoto.theme-christmas #quiz-section,
+body.theme-kyoto.theme-christmas #kana-section,
+body.theme-kyoto.theme-christmas #speaking-section,
+body.theme-kyoto.theme-christmas #stats-section {
+    border-color: rgba(251, 191, 36, 0.65) !important;
+    box-shadow:
+        0 16px 34px rgba(0, 0, 0, 0.35),
+        inset 0 0 0 6px #f7f1e5,
+        inset 0 0 0 7px rgba(198, 61, 53, 0.3) !important;
+}
+
+body.theme-kyoto.theme-christmas .kyoto-thumb-btn {
+    background: #fcf9f2;
+    border-color: rgba(251, 191, 36, 0.7);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+body.theme-kyoto.theme-christmas .kyoto-thumb-btn.primary {
+    background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+    border-color: #fbbf24;
+    color: #fef3c7;
+    box-shadow: 0 3px 0 #450a0a;
+}
+
+body.theme-kyoto.theme-christmas .btn-unlock-more {
+    background: rgba(16, 42, 33, 0.85);
+    color: #fde68a;
+    border-color: rgba(251, 191, 36, 0.55);
+}
+
+body.theme-kyoto.theme-christmas .kbd-shortcut-hint,
+body.theme-kyoto.theme-christmas .app-version-footer,
+body.theme-kyoto.theme-christmas .app-version-footer * {
+    color: rgba(254, 243, 199, 0.85);
+}
+
+body.theme-kyoto.theme-christmas .app-version-footer button,
+body.theme-kyoto.theme-christmas .feedback-box button,
+body.theme-kyoto.theme-christmas .feedback-card button,
+body.theme-kyoto.theme-christmas .feedback-banner button {
+    background: #fcf9f2 !important;
+    color: #251f1a !important;
+    border: 1px solid rgba(251, 191, 36, 0.7) !important;
+}
+
+@media (max-width: 959px) {
+    body.theme-kyoto.theme-christmas .control-panel .button-group {
+        background: rgba(15, 36, 29, 0.94);
+        border-color: rgba(251, 191, 36, 0.5);
+        box-shadow: 0 -4px 22px rgba(0, 0, 0, 0.4);
+    }
+
+    body.theme-kyoto.theme-christmas .control-panel .button-group button {
+        color: #cbd5e1;
+    }
+
+    body.theme-kyoto.theme-christmas .control-panel .button-group button.active {
+        background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+        color: #fef3c7;
+        border-color: #fbbf24;
+    }
+}

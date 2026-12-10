@@ -1,0 +1,738 @@
+/*
+ * v10.47.0-preview｜全新響應式雙欄 Bento 配置 ＋ 3 大主題風格（日系手帳 / 深夜自習 / 極簡 App）＋ 聖誕限定相容
+ */
+
+/* =========================================================
+ * 1. 主題切換器 & 快捷鍵提示 & 喵喵老師防遮擋
+ * ========================================================= */
+.theme-switcher-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.auth-row-top {
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.auth-row-top .user-info {
+    min-width: 120px;
+}
+
+.theme-pill-btn {
+    border: 1.5px solid rgba(148, 163, 184, 0.35);
+    background: rgba(15, 23, 42, 0.55);
+    color: #e2e8f0;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    font-family: inherit;
+    line-height: 1.25;
+}
+
+.theme-pill-btn:hover {
+    transform: translateY(-1px);
+}
+
+.theme-pill-btn.is-active {
+    border-color: #fbbf24;
+    background: #fbbf24;
+    color: #0f172a;
+    box-shadow: 0 4px 12px rgba(251, 191, 36, 0.32);
+}
+
+.kbd-shortcut-hint {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    font-size: 11.5px;
+    color: rgba(226, 232, 240, 0.72);
+}
+
+.kbd-shortcut-hint kbd {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 10.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: inherit;
+    margin-right: 3px;
+}
+
+/* 喵喵老師固定於右下角安全區，不遮擋字卡底部進度列 */
+.meow-teacher-roamer {
+    left: auto !important;
+    right: 18px !important;
+    bottom: 18px !important;
+    width: 86px !important;
+    height: 100px !important;
+}
+
+body.meow-hidden .meow-teacher-roamer {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(16px) scale(0.85);
+}
+
+.meow-dock-toggle {
+    border: 1.5px solid rgba(148, 163, 184, 0.35);
+    background: rgba(15, 23, 42, 0.55);
+    color: #e2e8f0;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    line-height: 1.25;
+    transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.meow-dock-toggle:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+}
+
+/* =========================================================
+ * 2. 響應式雙欄 Bento 布局（桌機 >= 960px）＋ 手機底部導覽列（< 960px）
+ * ========================================================= */
+@media (min-width: 960px) {
+    body {
+        padding: 28px 28px 40px;
+    }
+
+    body.theme-christmas {
+        padding-top: 40px;
+    }
+
+    .container {
+        max-width: 1080px;
+        display: grid;
+        grid-template-columns: 350px minmax(0, 1fr);
+        column-gap: 28px;
+        row-gap: 14px;
+        align-items: start;
+    }
+
+    .container > header {
+        grid-column: 1;
+        grid-row: 1;
+        margin-bottom: 0;
+        align-items: stretch;
+    }
+
+    .container > header h1 {
+        text-align: center;
+        font-size: 24px;
+        margin-bottom: 10px;
+    }
+
+    .container > .control-panel {
+        grid-column: 1;
+        grid-row: 2;
+        margin-bottom: 0;
+        position: sticky;
+        top: 20px;
+    }
+
+    .container > #review-section,
+    .container > #quiz-section,
+    .container > #kana-section,
+    .container > #speaking-section,
+    .container > #stats-section {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* 主舞台字卡放大更有存在感 */
+    #review-section .card-container {
+        min-height: 490px;
+    }
+
+    .control-panel .button-group {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .control-panel .button-group button:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .kbd-shortcut-hint {
+        display: flex;
+    }
+
+    .app-version-footer {
+        grid-column: 1 / -1;
+        margin-top: 12px;
+    }
+}
+
+@media (max-width: 959px) {
+    body {
+        padding-bottom: 92px;
+    }
+
+    /* 手機版底部浮動 App 導覽列 */
+    .control-panel .button-group {
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        z-index: 880;
+        margin: 0;
+        padding: 6px;
+        border-radius: 18px;
+        background: rgba(15, 23, 42, 0.88);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 4px;
+    }
+
+    .control-panel .button-group button {
+        padding: 8px 4px;
+        font-size: 11px;
+        border-radius: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .meow-teacher-roamer {
+        bottom: 82px !important;
+        right: 10px !important;
+        width: 74px !important;
+        height: 86px !important;
+    }
+}
+
+/* =========================================================
+ * 3. 主題一：🍵 日系和風手帳風 (body.theme-washi)
+ * ========================================================= */
+body.theme-washi {
+    --bg-color: #f4efe6;
+    --card-bg: #fffdf8;
+    --primary: #3f6a47;
+    --primary-dark: #2d4f34;
+    --text-main: #2c2621;
+    --text-sub: #786d63;
+    --border-color: #dcd2c2;
+    background-color: #f4efe6;
+    background-image:
+        radial-gradient(rgba(140, 94, 60, 0.13) 1px, transparent 1px),
+        linear-gradient(180deg, #f7f2e9 0%, #efe8db 100%);
+    background-size: 22px 22px, 100% 100%;
+    color: #2c2621;
+}
+
+body.theme-washi h1 {
+    color: #2d4f34;
+    text-shadow: 2px 2px 0px rgba(255, 253, 248, 0.95);
+    letter-spacing: 3px;
+}
+
+body.theme-washi .auth-bar {
+    background: rgba(255, 252, 246, 0.92);
+    border: 1.5px solid #d8ccb8;
+    box-shadow: 0 6px 18px rgba(74, 58, 42, 0.08);
+}
+
+body.theme-washi .user-info,
+body.theme-washi .rpg-exp-text,
+body.theme-washi .rpg-info-icon {
+    color: #6b5e52;
+}
+
+body.theme-washi .rpg-level-bar {
+    background: #f5efe3;
+    border-color: #dcd0bc;
+}
+
+body.theme-washi .rpg-title-badge {
+    color: #2d4f34;
+    background: rgba(63, 106, 71, 0.14);
+    border-color: rgba(63, 106, 71, 0.28);
+}
+
+body.theme-washi .feedback-box,
+body.theme-washi .feedback-card,
+body.theme-washi .feedback-banner,
+body.theme-washi .app-feedback-card {
+    background: #fffdf8 !important;
+    border: 1.5px solid #d8ccb8 !important;
+    color: #4a3f35 !important;
+    box-shadow: 0 6px 18px rgba(74, 58, 42, 0.07) !important;
+}
+
+body.theme-washi .hint {
+    color: #9a5b3a;
+}
+
+body.theme-washi .rpg-exp-bar-bg {
+    background: #e9e0d0;
+    border-color: #d4c6b0;
+}
+
+body.theme-washi .rpg-exp-bar-fill {
+    background: linear-gradient(90deg, #4f7754 0%, #7ea16b 65%, #c58b4e 100%);
+}
+
+body.theme-washi .btn-auth,
+body.theme-washi .btn-refresh {
+    background: #fffdf8;
+    color: #3a3129;
+    border-color: #d4c6b0;
+}
+
+body.theme-washi .btn-auth:hover,
+body.theme-washi .btn-refresh:hover {
+    background: #f3eadc;
+    border-color: #8c5e3c;
+}
+
+body.theme-washi .marquee-box {
+    background: #fffaf0;
+    border: 1.5px solid #dfd2bc;
+    color: #4a3f35;
+    box-shadow: 0 4px 12px rgba(74, 58, 42, 0.06);
+}
+
+body.theme-washi .marquee-tag {
+    background: #8c5e3c;
+    color: #fffaf0;
+}
+
+body.theme-washi .marquee-item {
+    color: #4a3f35;
+}
+
+body.theme-washi .fortune-launch-btn {
+    background: #8c5e3c;
+    color: #fffaf0;
+    border: 1.5px solid #734b2e;
+    box-shadow: 0 4px 10px rgba(140, 94, 60, 0.22);
+}
+
+body.theme-washi .theme-pill-btn,
+body.theme-washi .meow-dock-toggle {
+    background: rgba(255, 253, 248, 0.9);
+    color: #5c5045;
+    border-color: #d4c6b0;
+}
+
+body.theme-washi .theme-pill-btn.is-active {
+    background: #3f6a47;
+    color: #fffdf8;
+    border-color: #2d4f34;
+    box-shadow: 0 4px 12px rgba(63, 106, 71, 0.28);
+}
+
+body.theme-washi .control-panel {
+    background: #fffdf8;
+    border: 1.5px solid #d8ccb8;
+    box-shadow: 0 10px 26px rgba(74, 58, 42, 0.09);
+}
+
+body.theme-washi .search-input,
+body.theme-washi #sheetSelect {
+    background: #faf6ee;
+    border-color: #dcd0bc;
+    color: #2c2621;
+}
+
+body.theme-washi .search-input:focus,
+body.theme-washi #sheetSelect:focus {
+    border-color: #3f6a47;
+    background: #fffdf8;
+    box-shadow: 0 0 0 3px rgba(63, 106, 71, 0.14);
+}
+
+body.theme-washi .control-panel .button-group button {
+    background: #f5efe3;
+    color: #4a3f35;
+    border: 1px solid #dfd3bf;
+}
+
+body.theme-washi .control-panel .button-group button.active {
+    background: #3f6a47;
+    color: #fffdf8;
+    border-color: #2d4f34;
+    box-shadow: 0 4px 12px rgba(63, 106, 71, 0.26);
+}
+
+body.theme-washi .card-face {
+    background: #fffdf8;
+    border: 1.5px solid #d8ccb8;
+    box-shadow:
+        0 14px 32px rgba(74, 58, 42, 0.11),
+        inset 0 0 0 5px #f9f4ea;
+}
+
+body.theme-washi .stats-container,
+body.theme-washi .quiz-container,
+body.theme-washi .writing-container,
+body.theme-washi .speaking-container {
+    background: #fffdf8;
+    border: 1.5px solid #d8ccb8;
+    box-shadow: 0 12px 28px rgba(74, 58, 42, 0.09);
+}
+
+body.theme-washi .quest-board {
+    background: linear-gradient(135deg, #2d4f34 0%, #3d5a40 100%);
+    border-color: #7ea16b;
+}
+
+body.theme-washi .kbd-shortcut-hint {
+    color: #786d63;
+}
+
+body.theme-washi .kbd-shortcut-hint kbd {
+    background: #fffdf8;
+    border-color: #d4c6b0;
+    color: #3a3129;
+}
+
+body.theme-washi .app-version-footer,
+body.theme-washi .app-version-footer * {
+    color: #786d63;
+}
+
+@media (max-width: 959px) {
+    body.theme-washi .control-panel .button-group {
+        background: rgba(255, 252, 245, 0.94);
+        border-color: #d8ccb8;
+        box-shadow: 0 8px 24px rgba(74, 58, 42, 0.16);
+    }
+}
+
+/* =========================================================
+ * 4. 主題二：🏙️ 深夜 Lo-fi 自習室風 (body.theme-lofi)
+ * ========================================================= */
+body.theme-lofi {
+    --bg-color: #121024;
+    --primary: #f59e0b;
+    --primary-dark: #d97706;
+    --border-color: rgba(192, 132, 252, 0.28);
+    background:
+        radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.24), transparent 38%),
+        radial-gradient(circle at 86% 20%, rgba(245, 158, 11, 0.2), transparent 36%),
+        radial-gradient(circle at 50% 92%, rgba(56, 189, 248, 0.15), transparent 48%),
+        linear-gradient(160deg, #0e0c1d 0%, #1a1430 52%, #111827 100%);
+    background-attachment: fixed;
+}
+
+body.theme-lofi h1 {
+    color: #fde68a;
+    text-shadow: 0 0 18px rgba(245, 158, 11, 0.5), 2px 2px 0 #3b0764;
+}
+
+body.theme-lofi .auth-bar {
+    background: rgba(24, 19, 44, 0.72);
+    border: 1px solid rgba(192, 132, 252, 0.3);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+}
+
+body.theme-lofi .rpg-exp-bar-fill {
+    background: linear-gradient(90deg, #a855f7 0%, #ec4899 50%, #f59e0b 100%);
+    box-shadow: 0 0 12px rgba(236, 72, 153, 0.55);
+}
+
+body.theme-lofi .marquee-box {
+    background: rgba(24, 19, 44, 0.72);
+    border: 1px solid rgba(245, 158, 11, 0.34);
+    backdrop-filter: blur(12px);
+}
+
+body.theme-lofi .marquee-tag {
+    background: linear-gradient(135deg, #d97706 0%, #a855f7 100%);
+    color: #fffbeb;
+}
+
+body.theme-lofi .fortune-launch-btn {
+    background: linear-gradient(135deg, #4c1d95 0%, #7e22ce 100%);
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    color: #fef3c7;
+}
+
+body.theme-lofi .theme-pill-btn.is-active {
+    background: linear-gradient(135deg, #f59e0b 0%, #ec4899 100%);
+    border-color: #fde68a;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(236, 72, 153, 0.4);
+}
+
+body.theme-lofi .control-panel {
+    background: rgba(26, 21, 46, 0.82);
+    border: 1px solid rgba(192, 132, 252, 0.32);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+}
+
+body.theme-lofi .search-input,
+body.theme-lofi #sheetSelect {
+    background: rgba(15, 12, 29, 0.82);
+    border-color: rgba(192, 132, 252, 0.32);
+    color: #f8fafc;
+}
+
+body.theme-lofi .search-input::placeholder {
+    color: #94a3b8;
+}
+
+body.theme-lofi .search-input:focus,
+body.theme-lofi #sheetSelect:focus {
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+}
+
+body.theme-lofi .control-panel .button-group button {
+    background: rgba(15, 12, 29, 0.72);
+    color: #cbd5e1;
+    border: 1px solid rgba(192, 132, 252, 0.22);
+}
+
+body.theme-lofi .control-panel .button-group button.active {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #1a1430;
+    border-color: #fde68a;
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.38);
+}
+
+body.theme-lofi .card-face {
+    background: linear-gradient(180deg, #fffdf9 0%, #faf5ff 100%);
+    border: 1.5px solid rgba(192, 132, 252, 0.55);
+    box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.48),
+        0 0 28px rgba(168, 85, 247, 0.16);
+}
+
+body.theme-lofi .btn-unlock-more,
+body.theme-christmas .btn-unlock-more {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fde68a;
+    border-color: rgba(251, 191, 36, 0.55);
+}
+
+body.theme-lofi .stats-container,
+body.theme-lofi .quiz-container,
+body.theme-lofi .writing-container,
+body.theme-lofi .speaking-container {
+    border: 1.5px solid rgba(192, 132, 252, 0.45);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.44);
+}
+
+/* =========================================================
+ * 5. 主題三：📱 極簡現代 App 風 (body.theme-minimal)
+ * ========================================================= */
+body.theme-minimal {
+    --bg-color: #f1f5f9;
+    --card-bg: #ffffff;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --text-main: #0f172a;
+    --text-sub: #64748b;
+    --border-color: #e2e8f0;
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
+    color: #0f172a;
+}
+
+body.theme-minimal h1 {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    color: #0f172a;
+    text-shadow: none;
+    letter-spacing: 0.5px;
+    font-weight: 800;
+}
+
+body.theme-minimal .auth-bar {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+body.theme-minimal .user-info,
+body.theme-minimal .rpg-exp-text,
+body.theme-minimal .rpg-info-icon {
+    color: #475569;
+}
+
+body.theme-minimal .rpg-level-bar {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+}
+
+body.theme-minimal .rpg-title-badge {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+}
+
+body.theme-minimal .feedback-box,
+body.theme-minimal .feedback-card,
+body.theme-minimal .feedback-banner,
+body.theme-minimal .app-feedback-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #334155 !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+}
+
+body.theme-minimal .hint {
+    color: #64748b;
+}
+
+body.theme-minimal .rpg-exp-bar-bg {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+}
+
+body.theme-minimal .rpg-exp-bar-fill {
+    background: linear-gradient(90deg, #2563eb 0%, #10b981 100%);
+}
+
+body.theme-minimal .btn-auth,
+body.theme-minimal .btn-refresh {
+    background: #f8fafc;
+    color: #0f172a;
+    border-color: #cbd5e1;
+}
+
+body.theme-minimal .btn-auth:hover,
+body.theme-minimal .btn-refresh:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+}
+
+body.theme-minimal .marquee-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+body.theme-minimal .marquee-tag {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+body.theme-minimal .marquee-item {
+    color: #334155;
+}
+
+body.theme-minimal .fortune-launch-btn {
+    background: #0f172a;
+    color: #ffffff;
+    border: 1px solid #0f172a;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+}
+
+body.theme-minimal .theme-pill-btn,
+body.theme-minimal .meow-dock-toggle {
+    background: #ffffff;
+    color: #475569;
+    border-color: #cbd5e1;
+}
+
+body.theme-minimal .theme-pill-btn.is-active {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #1d4ed8;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+}
+
+body.theme-minimal .control-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+body.theme-minimal .search-input,
+body.theme-minimal #sheetSelect {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    border-radius: 12px;
+    color: #0f172a;
+}
+
+body.theme-minimal .search-input:focus,
+body.theme-minimal #sheetSelect:focus {
+    background: #ffffff;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+body.theme-minimal .control-panel .button-group button {
+    background: #f8fafc;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+body.theme-minimal .control-panel .button-group button.active {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+body.theme-minimal .card-face {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 24px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+}
+
+body.theme-minimal .stats-container,
+body.theme-minimal .quiz-container,
+body.theme-minimal .writing-container,
+body.theme-minimal .speaking-container {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+body.theme-minimal .kbd-shortcut-hint {
+    color: #64748b;
+}
+
+body.theme-minimal .kbd-shortcut-hint kbd {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #334155;
+}
+
+body.theme-minimal .app-version-footer,
+body.theme-minimal .app-version-footer * {
+    color: #64748b;
+}
+
+@media (max-width: 959px) {
+    body.theme-minimal .control-panel .button-group {
+        background: rgba(255, 255, 255, 0.94);
+        border-color: #e2e8f0;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+}
