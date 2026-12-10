@@ -15,16 +15,16 @@
     <meta name="apple-mobile-web-app-title" content="康康日文">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
 
     <!-- Firebase SDK (CDN) -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-        <link rel="stylesheet" href="./css/app.css?v=10.46.0">
+        <link rel="stylesheet" href="./css/app.css?v=10.48.0">
 </head>
-<body class="theme-christmas">
+<body class="theme-kyoto">
 
 <div class="xmas-lights" aria-hidden="true">
     <span></span><span></span><span></span><span></span>
@@ -36,7 +36,10 @@
 
 <div class="container">
     <header>
-        <h1 id="app-main-title">🎄 日本語ノート 🎅</h1>
+        <div class="kyoto-brand-header">
+            <span class="kyoto-hanko" aria-hidden="true">康</span>
+            <h1 id="app-main-title">日本語帳</h1>
+        </div>
         <div class="auth-bar">
             <div class="auth-row-top">
                 <div class="user-info" id="user-info">
@@ -82,14 +85,15 @@
         </div>
         <div class="fortune-launch-row">
             <button type="button" class="fortune-launch-btn" id="fortune-launch-btn" onclick="openFortuneModal()">🎴 今日運勢</button>
-            <button type="button" class="xmas-toggle-btn" id="xmas-toggle-btn" onclick="toggleChristmasTheme()" title="切換聖誕節限定介面">🎄 聖誕模式：開</button>
+            <button type="button" class="meow-dock-toggle" id="meow-dock-toggle" onclick="toggleMeowVisibility()" title="顯示或隱藏角落喵喵老師">🐱 喵喵：開</button>
+            <button type="button" class="xmas-mini-toggle" id="xmas-mini-toggle" onclick="toggleKyotoChristmas()" title="切換京都活版印刷／聖誕節限定版">🎄 聖誕版</button>
         </div>
     </header>
 
     <div class="control-panel">
         <div class="search-container">
             <span class="search-icon">🔍</span>
-            <input type="text" id="searchInput" class="search-input" placeholder="智慧搜尋（例：只/僅僅、因為、交通、假名...）" oninput="handleSearchInput(this.value)">
+            <input type="text" id="searchInput" class="search-input" placeholder="智慧搜尋（日文、假名、中文意思…）" oninput="handleSearchInput(this.value)">
             <div class="search-results-dropdown" id="searchResultsDropdown"></div>
         </div>
 
@@ -174,7 +178,18 @@
                 </div>
             </div>
         </div>
+        <div class="kyoto-thumb-bar" aria-label="單手快捷操作">
+            <button type="button" class="kyoto-thumb-btn" onclick="prevCard(event)" title="上一張">◀</button>
+            <button type="button" class="kyoto-thumb-btn primary" onclick="speakFrontCard(event)" title="使用原本自然語音朗讀">🔊 聆聽發音</button>
+            <button type="button" class="kyoto-thumb-btn" onclick="nextCard(event)" title="下一張">▶</button>
+        </div>
         <button id="btn-unlock-more-cards" class="btn-unlock-more" onclick="unlockFullCards()">🔓 進入無限修煉模式（展開此分類所有單字）</button>
+        <div class="kbd-shortcut-hint" aria-hidden="true">
+            <span><kbd>Space</kbd>翻面</span>
+            <span><kbd>←</kbd><kbd>→</kbd>換卡</span>
+            <span><kbd>R</kbd>發音</span>
+            <span><kbd>/</kbd>搜尋</span>
+        </div>
     </div>
 
     <!-- 2. 測驗模式 -->
@@ -363,11 +378,12 @@
     <div id="meow-teacher-exp-pop" class="meow-teacher-exp-pop">+0 EXP</div>
     <div id="meow-teacher-bubble" class="meow-teacher-bubble">你今天有認真嗎？</div>
     <div id="meow-quick-actions" class="meow-quick-actions" aria-label="喵喵老師快速互動">
-        <button type="button" class="meow-quick-btn feed" aria-label="餵食" title="餵食" onclick="event.stopPropagation(); interactMeowTeacher('snack')">🍙</button>
-        <button type="button" class="meow-quick-btn pet" aria-label="摸摸" title="摸摸" onclick="event.stopPropagation(); interactMeowTeacher('pet')">🐾</button>
-        <button type="button" class="meow-quick-btn cheer" aria-label="鼓勵" title="鼓勵" onclick="event.stopPropagation(); interactMeowTeacher('cheer')">📣</button>
+        <button type="button" class="meow-quick-btn feed" aria-label="餵食" title="餵食" onclick="event.stopPropagation(); closeMeowQuickMenu(); interactMeowTeacher('snack')">🍙</button>
+        <button type="button" class="meow-quick-btn pet" aria-label="摸摸" title="摸摸" onclick="event.stopPropagation(); closeMeowQuickMenu(); interactMeowTeacher('pet')">🐾</button>
+        <button type="button" class="meow-quick-btn cheer" aria-label="鼓勵" title="鼓勵" onclick="event.stopPropagation(); closeMeowQuickMenu(); interactMeowTeacher('cheer')">📣</button>
+        <button type="button" class="meow-quick-btn status" aria-label="狀態" title="查看喵喵養成狀態" onclick="event.stopPropagation(); closeMeowQuickMenu(); openMeowTeacherModal(event)">📋</button>
     </div>
-    <img id="meow-teacher-sprite" class="meow-teacher-sprite" src="./assets/meow/meow-lv1-basic.png?v=10.34.2" alt="喵喵老師" onclick="openMeowTeacherModal(event)" onerror="this.onerror=null;this.src='./assets/meow/meow-reaction-smug.png?v=10.34.2';">
+    <img id="meow-teacher-sprite" class="meow-teacher-sprite" src="./assets/meow/meow-lv1-basic.png?v=10.34.2" alt="喵喵老師" onclick="toggleMeowQuickMenu(event)" onerror="this.onerror=null;this.src='./assets/meow/meow-reaction-smug.png?v=10.34.2';">
 </div>
 
 <div class="modal-overlay" id="meowTeacherModal" onclick="closeMeowTeacherModal(event)">
@@ -1586,7 +1602,7 @@
     </div>
 </div>
 
-<script src="./js/config.js?v=10.46.0"></script>
+<script src="./js/config.js?v=10.48.0"></script>
 <script src="./js/audio.js?v=10.43.0"></script>
 <script src="./js/rpg.js?v=10.45.0"></script>
 
@@ -2393,28 +2409,39 @@
         return x - Math.floor(x);
     }
 
-    function applyChristmasTheme(enabled) {
-        const isOn = !!enabled;
-        document.body.classList.toggle('theme-christmas', isOn);
+    const APP_THEME_CONFIG = {
+        kyoto: {
+            title: '日本語帳',
+            themeColor: '#f3ece0'
+        },
+        christmas: {
+            title: '🎄 日本語帳 🎅',
+            themeColor: '#0f241d'
+        }
+    };
+
+    function applyAppTheme(themeKey, shouldSave = false) {
+        const key = APP_THEME_CONFIG[themeKey] ? themeKey : 'kyoto';
+        const cfg = APP_THEME_CONFIG[key];
+
+        // 以京都活版印刷為全站統一基底，聖誕版在其之上疊加冬日節慶層
+        document.body.classList.remove('theme-washi', 'theme-lofi', 'theme-minimal');
+        document.body.classList.add('theme-kyoto');
+        document.body.classList.toggle('theme-christmas', key === 'christmas');
 
         const titleEl = document.getElementById('app-main-title');
-        if (titleEl) {
-            titleEl.textContent = isOn ? '🎄 日本語ノート 🎅' : '👾 日本語ノート 🎮';
-        }
-
-        const btn = document.getElementById('xmas-toggle-btn');
-        if (btn) {
-            btn.textContent = isOn ? '🎄 聖誕模式：開' : '🎄 聖誕模式：關';
-            btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
-        }
+        if (titleEl) titleEl.textContent = cfg.title;
 
         const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) {
-            metaTheme.setAttribute('content', isOn ? '#0f241d' : '#1e2d4a');
+        if (metaTheme) metaTheme.setAttribute('content', cfg.themeColor);
+
+        const xmasBtn = document.getElementById('xmas-mini-toggle');
+        if (xmasBtn) {
+            xmasBtn.textContent = (key === 'christmas') ? '🎴 回京都日常' : '🎄 聖誕版';
         }
 
         const snowLayer = document.getElementById('xmas-snow-layer');
-        if (isOn && snowLayer && snowLayer.childElementCount === 0) {
+        if (key === 'christmas' && snowLayer && snowLayer.childElementCount === 0) {
             const flakes = ['❄', '❅', '❆', '✦', '•'];
             const frag = document.createDocumentFragment();
             for (let i = 0; i < 18; i++) {
@@ -2429,24 +2456,88 @@
             }
             snowLayer.appendChild(frag);
         }
+
+        if (shouldSave) {
+            try { playClickSound(); } catch (e) {}
+            try { localStorage.setItem('jp_app_theme', key); } catch (e) {}
+        }
     }
 
-    function toggleChristmasTheme() {
+    function toggleKyotoChristmas() {
+        const isXmas = document.body.classList.contains('theme-christmas');
+        applyAppTheme(isXmas ? 'kyoto' : 'christmas', true);
+    }
+
+    function toggleMeowVisibility() {
         try { playClickSound(); } catch (e) {}
-        const nextEnabled = !document.body.classList.contains('theme-christmas');
-        try {
-            localStorage.setItem('jp_theme_christmas', nextEnabled ? 'on' : 'off');
-        } catch (e) {}
-        applyChristmasTheme(nextEnabled);
+        const hidden = document.body.classList.toggle('meow-hidden');
+        const btn = document.getElementById('meow-dock-toggle');
+        if (btn) btn.textContent = hidden ? '🐱 喵喵：關' : '🐱 喵喵：開';
+        try { localStorage.setItem('jp_meow_hidden', hidden ? '1' : '0'); } catch (e) {}
     }
 
-    (function initChristmasTheme() {
-        let saved = 'on';
+    (function initAppThemeAndShortcuts() {
+        let savedTheme = 'kyoto';
         try {
-            const val = localStorage.getItem('jp_theme_christmas');
-            if (val === 'off' || val === 'on') saved = val;
+            const urlTheme = new URLSearchParams(window.location.search).get('theme');
+            const stored = localStorage.getItem('jp_app_theme');
+            if (urlTheme && APP_THEME_CONFIG[urlTheme]) savedTheme = urlTheme;
+            else if (stored && APP_THEME_CONFIG[stored]) savedTheme = stored;
         } catch (e) {}
-        applyChristmasTheme(saved !== 'off');
+        applyAppTheme(savedTheme, false);
+
+        try {
+            if (localStorage.getItem('jp_meow_hidden') === '1') {
+                document.body.classList.add('meow-hidden');
+                const btn = document.getElementById('meow-dock-toggle');
+                if (btn) btn.textContent = '🐱 喵喵：關';
+            }
+        } catch (e) {}
+
+        window.addEventListener('keydown', (e) => {
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+            const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+
+            // Cmd/Ctrl + K 或 /：快速聚焦搜尋框
+            if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (!isTyping && e.key === '/')) {
+                const input = document.getElementById('searchInput');
+                if (input) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    input.focus();
+                    input.select();
+                }
+                return;
+            }
+
+            if (e.key === 'Escape') {
+                const input = document.getElementById('searchInput');
+                const dropdown = document.getElementById('searchResultsDropdown');
+                if (dropdown) dropdown.style.display = 'none';
+                if (input && document.activeElement === input) {
+                    e.preventDefault();
+                    input.blur();
+                }
+                return;
+            }
+
+            if (isTyping || e.metaKey || e.ctrlKey || e.altKey) return;
+            if (typeof currentMode !== 'undefined' && currentMode !== 'review') return;
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (typeof flipCard === 'function') flipCard();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                if (typeof prevCard === 'function') prevCard();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                if (typeof nextCard === 'function') nextCard();
+            } else if (e.key === 'r' || e.key === 'R') {
+                e.preventDefault();
+                if (typeof speakFrontCard === 'function') speakFrontCard();
+            }
+        }, true);
     })();
 
     // ⚡ 24 分類加載、本機快取、自動重試與導讀卡解析
@@ -6973,7 +7064,7 @@
 <script src="./js/writing.js?v=10.40.0"></script>
 <script src="./js/quiz.js?v=10.45.0"></script>
 <script src="./js/search.js?v=10.45.0"></script>
-<script src="./js/meow.js?v=10.37.0"></script>
+<script src="./js/meow.js?v=10.48.0"></script>
 
 </body>
 </html>
