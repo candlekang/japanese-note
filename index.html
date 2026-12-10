@@ -1577,9 +1577,9 @@
     </div>
 </div>
 
-<script src="./js/config.js?v=10.44.1"></script>
+<script src="./js/config.js?v=10.45.0"></script>
 <script src="./js/audio.js?v=10.43.0"></script>
-<script src="./js/rpg.js?v=10.42.0"></script>
+<script src="./js/rpg.js?v=10.45.0"></script>
 
 <script>
     function renderAppVersion() {
@@ -2631,7 +2631,7 @@
             rebuildGlobalWordIndices(sheetDataCache);
             sheetLoadState.usingCache = true;
             hasLoadedFirstBatch = true;
-            buildSpeakingSentencePool();
+            if (typeof buildSpeakingSentencePool === 'function') buildSpeakingSentencePool();
             pickDailyFiveWords(dateString);
             updateHUDLevel();
             loadSheetData(selectElement.value);
@@ -2691,7 +2691,7 @@
         sheetLoadState.isLoading = false;
         sheetLoadState.failedSheets = failedSheets;
 
-        buildSpeakingSentencePool();
+        if (typeof buildSpeakingSentencePool === 'function') buildSpeakingSentencePool();
         if (currentMode === 'speaking' && !currentSpeakingSentence && speakingSentencePool.length) nextSpeakingSentence(null, false);
         pickDailyFiveWords(dateString);
         updateHUDLevel();
@@ -6906,8 +6906,8 @@
 
 <script src="./js/speaking.js?v=10.41.0"></script>
 <script src="./js/writing.js?v=10.40.0"></script>
-<script src="./js/quiz.js?v=10.39.0"></script>
-<script src="./js/search.js?v=10.44.1"></script>
+<script src="./js/quiz.js?v=10.45.0"></script>
+<script src="./js/search.js?v=10.45.0"></script>
 <script src="./js/meow.js?v=10.37.0"></script>
 
 </body>
