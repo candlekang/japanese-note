@@ -1208,3 +1208,66 @@ body.theme-kyoto.theme-christmas .feedback-banner button {
         border-color: #fbbf24;
     }
 }
+
+
+/* =========================================================
+ * 8. 聖誕版喵喵老師專屬聖誕帽（與本體同步呼吸、跳躍、轉向）
+ * ========================================================= */
+.meow-sprite-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 100%;
+    animation: meowIdleBreathe 3.2s ease-in-out infinite;
+    will-change: transform;
+}
+
+/* 讓整個 stage（本體＋聖誕帽）一起動，避免帽子漂浮脫節 */
+.meow-sprite-stage .meow-teacher-sprite {
+    animation: none !important;
+}
+
+.meow-teacher-roamer.is-facing-left .meow-sprite-stage {
+    transform: scaleX(-1);
+}
+
+.meow-teacher-roamer.is-facing-left .meow-teacher-sprite {
+    transform: none !important;
+}
+
+.meow-teacher-roamer.meow-walking .meow-sprite-stage {
+    animation: meowWalkBob 0.38s ease-in-out infinite !important;
+}
+
+.meow-teacher-roamer.meow-lazy .meow-sprite-stage {
+    animation: meowLazySway 2.4s ease-in-out infinite !important;
+}
+
+.meow-teacher-roamer.meow-chew .meow-sprite-stage {
+    animation: meowChewBounce 0.34s ease-in-out 4 !important;
+}
+
+.meow-teacher-roamer.meow-purr .meow-sprite-stage {
+    animation: meowPurrSway 0.42s ease-in-out 3 !important;
+}
+
+.meow-teacher-roamer.meow-cheer-hop .meow-sprite-stage {
+    animation: meowCheerHop 0.42s cubic-bezier(0.28, 0.84, 0.42, 1) 3 !important;
+}
+
+.meow-santa-hat {
+    display: none;
+    position: absolute;
+    top: -11%;
+    left: 22%;
+    width: 58%;
+    height: auto;
+    z-index: 5;
+    pointer-events: none;
+    transform: rotate(7deg);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+
+body.theme-christmas .meow-santa-hat {
+    display: block;
+}
