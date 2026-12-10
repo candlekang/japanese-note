@@ -22,7 +22,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-        <link rel="stylesheet" href="./css/app.css?v=10.48.5">
+        <link rel="stylesheet" href="./css/app.css?v=10.48.6">
 </head>
 <body class="theme-kyoto">
 
@@ -94,7 +94,13 @@
         <div class="control-top-row" id="control-top-row">
             <div class="search-container">
                 <span class="search-icon">🔍</span>
-                <input type="text" id="searchInput" class="search-input" placeholder="搜尋單字…" oninput="handleSearchInput(this.value)" onfocus="document.getElementById('control-top-row')?.classList.add('search-expanded')" onblur="setTimeout(()=>{const i=document.getElementById('searchInput');if(i&&!i.value.trim())document.getElementById('control-top-row')?.classList.remove('search-expanded');},140)">
+                <input type="text" id="searchInput" class="search-input" placeholder="搜尋單字…" oninput="handleSearchInput(this.value)" onfocus="document.getElementById('control-top-row')?.classList.add('search-expanded')" onblur="setTimeout(()=>{document.getElementById('control-top-row')?.classList.remove('search-expanded');},140)">
+                <button type="button" id="searchClearBtn" class="search-clear-btn" aria-label="清除搜尋" title="清除搜尋" onmousedown="event.preventDefault()" onclick="clearSearchInput(event)">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 20H7L3 16a1.5 1.5 0 0 1 0-2.1L13.9 3a1.5 1.5 0 0 1 2.1 0l5 5a1.5 1.5 0 0 1 0 2.1L11.5 19.6"/>
+                        <path d="M8.5 8.5l7 7"/>
+                    </svg>
+                </button>
                 <div class="search-results-dropdown" id="searchResultsDropdown"></div>
             </div>
 
@@ -1612,7 +1618,7 @@
     </div>
 </div>
 
-<script src="./js/config.js?v=10.48.5"></script>
+<script src="./js/config.js?v=10.48.6"></script>
 <script src="./js/audio.js?v=10.43.0"></script>
 <script src="./js/rpg.js?v=10.45.0"></script>
 
@@ -7073,7 +7079,7 @@
 <script src="./js/speaking.js?v=10.41.0"></script>
 <script src="./js/writing.js?v=10.48.3"></script>
 <script src="./js/quiz.js?v=10.45.0"></script>
-<script src="./js/search.js?v=10.45.0"></script>
+<script src="./js/search.js?v=10.48.6"></script>
 <script src="./js/meow.js?v=10.48.0"></script>
 
 </body>
