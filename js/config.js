@@ -4,8 +4,8 @@
  * 之後改版本號、回報 API、Firebase 或 Google Sheet URL，優先從這裡修改。
  */
 
-const APP_VERSION = 'v10.48.6';
-const APP_UPDATE_NOTE = '📱 搜尋體驗再升級｜修正 iPhone 滿寬展開、新增橡皮擦一鍵清除鈕、點外部即刻收合恢復分類選單';
+const APP_VERSION = 'v10.48.7';
+const APP_UPDATE_NOTE = '📱 控制列視覺對齊｜統一手機版搜尋框與分類選單字級（13.5px）與等高（40px），視覺更和諧俐落';
 
 const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbyUm1thtwdwyCY3TrN7yk7Klclxs9cztFk_nx7oCg6NYucDf_uc5y0QMoggWAHXJ1Xmxg/exec';
 
