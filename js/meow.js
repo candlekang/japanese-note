@@ -30,15 +30,24 @@
     const interactionFrames={
         snack:[
             './assets/meow/meow-interact-feed.png?v=10.37.0',
-            './assets/meow/meow-interact-feed-2.png?v=10.37.0'
+            './assets/meow/meow-interact-feed-2.png?v=10.37.0',
+            './assets/meow/meow-interact-feed.png?v=10.37.0',
+            './assets/meow/meow-interact-feed-2.png?v=10.37.0',
+            './assets/meow/meow-reaction-happy.png?v=10.37.0'
         ],
         pet:[
             './assets/meow/meow-interact-pat.png?v=10.37.0',
-            './assets/meow/meow-interact-pat-2.png?v=10.37.0'
+            './assets/meow/meow-interact-pat-2.png?v=10.37.0',
+            './assets/meow/meow-interact-pat.png?v=10.37.0',
+            './assets/meow/meow-interact-pat-2.png?v=10.37.0',
+            './assets/meow/meow-reaction-smug.png?v=10.37.0'
         ],
         cheer:[
             './assets/meow/meow-interact-cheer.png?v=10.37.0',
-            './assets/meow/meow-interact-cheer-2.png?v=10.37.0'
+            './assets/meow/meow-interact-cheer-2.png?v=10.37.0',
+            './assets/meow/meow-interact-cheer.png?v=10.37.0',
+            './assets/meow/meow-interact-cheer-2.png?v=10.37.0',
+            './assets/meow/meow-reaction-wave.png?v=10.37.0'
         ]
     };
 
@@ -98,7 +107,7 @@
 
     let roamTimer=null,frameTimer=null,bubbleTimer=null,idleTimer=null,expPopTimer=null,reactionTimer=null;
     let interactionTimer=null,interactionResetTimer=null;
-    let frameIndex=0,reactionLockUntil=0,isSleeping=false,streakRewardLock=false;
+    let frameIndex=0,reactionLockUntil=0,isSleeping=false,streakRewardLock=false,quizStreakCount=0;
 
     function clamp(v,min=0,max=100){return Math.max(min,Math.min(max,Number(v)||0));}
     function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
@@ -225,15 +234,25 @@
         });
     }
 
+    function triggerFramePop(el){
+        if(!el)return;
+        el.classList.remove('meow-frame-pop');
+        void el.offsetWidth;
+        el.classList.add('meow-frame-pop');
+    }
+
     function setSprite(src,ms=0){
         const el=document.getElementById('meow-teacher-sprite');if(!el)return;
         clearTimeout(interactionTimer);
         clearTimeout(interactionResetTimer);
-        el.src=src;
+        if(el.src!==src){
+            el.src=src;
+            triggerFramePop(el);
+        }
         clearTimeout(reactionTimer);
-        if(ms)reactionTimer=setTimeout(()=>el.src=defaultSprite(),ms);
+        if(ms)reactionTimer=setTimeout(()=>{ el.src=defaultSprite(); triggerFramePop(el); },ms);
     }
-    function playInteractionSequence(type, stepMs=360, holdMs=1100){
+    function playInteractionSequence(type, stepMs=240, holdMs=850){
         const el=document.getElementById('meow-teacher-sprite');
         const frames=interactionFrames[type];
         if(!el||!Array.isArray(frames)||!frames.length){
@@ -245,15 +264,18 @@
         clearTimeout(interactionResetTimer);
         let idx=0;
         el.src=frames[idx];
+        triggerFramePop(el);
         const nextFrame=()=>{
             idx+=1;
             if(idx<frames.length){
                 interactionTimer=setTimeout(()=>{
                     el.src=frames[idx];
+                    triggerFramePop(el);
+                    if(idx===frames.length-1) makeSparks(6);
                     nextFrame();
                 }, stepMs);
             }else{
-                interactionResetTimer=setTimeout(()=>{ el.src=defaultSprite(); }, holdMs);
+                interactionResetTimer=setTimeout(()=>{ el.src=defaultSprite(); triggerFramePop(el); }, holdMs);
             }
         };
         nextFrame();
@@ -294,21 +316,23 @@
     function stopWalk(){
         clearSpriteLoop();
         const r=document.getElementById('meow-teacher-roamer');
-        if(r)r.classList.remove('meow-sleepy');
+        if(r)r.classList.remove('meow-sleepy','meow-walking','meow-lazy');
         setSprite(defaultSprite());
     }
     function startWalk(){
         frameIndex=0;
-        playFrameLoop(walkFrames,MEOW_SETTINGS.walkFrameMs,false);
+        const r=document.getElementById('meow-teacher-roamer');
+        if(r){r.classList.remove('meow-sleepy','meow-lazy');r.classList.add('meow-walking');}
+        playFrameLoop(walkFrames,190,false);
     }
     function startLazy(){
         const r=document.getElementById('meow-teacher-roamer');
-        if(r)r.classList.remove('meow-sleepy');
+        if(r){r.classList.remove('meow-sleepy','meow-walking');r.classList.add('meow-lazy');}
         playFrameLoop(lazyFrames,MEOW_SETTINGS.lazyFrameMs,false);
     }
     function startSleep(){
         const r=document.getElementById('meow-teacher-roamer');
-        if(r)r.classList.add('meow-sleepy');
+        if(r){r.classList.remove('meow-walking','meow-lazy');r.classList.add('meow-sleepy');}
         playFrameLoop(sleepFrames,MEOW_SETTINGS.sleepFrameMs,false);
     }
     function freeze(ms=1000){reactionLockUntil=Date.now()+ms;stopWalk();}
@@ -391,21 +415,21 @@
         freeze(1650);
         if(type==='snack'){
             if(!MEOW_TEST_MODE){s.energy=clamp(s.energy+9);s.mood=clamp(s.mood+3);}
-            playInteractionSequence('snack',380,1200);
-            showBubble(pick(['嗯～這個可以。','終於知道要進貢了？😼','再一口……明天再說。']),2200);
-            showInteractionFx('🍙💕');animate('meow-bounce',720);
+            playInteractionSequence('snack',240,850);
+            showBubble(pick(['おいしいニャ！這個可以。','終於知道要進貢了？😼','もぐもぐ…再一口！']),2400);
+            showInteractionFx('🍙💕');animate('meow-chew',1350);
         }
         if(type==='cheer'){
             if(!MEOW_TEST_MODE){s.mood=clamp(s.mood+6);s.learning=clamp(s.learning+4);}
-            playInteractionSequence('cheer',340,1200);
-            showBubble(pick(['這樣才對，繼續。','嗯？你今天很會講話嘛。','本喵收到鼓勵了，准你加油。']),2200);
-            showInteractionFx('✨📣');animate('meow-jump',720);
+            playInteractionSequence('cheer',220,850);
+            showBubble(pick(['ファイトニャ！這樣才對！','嗯？你今天很會講話嘛。','本喵收到鼓勵了，一起加油！✨']),2400);
+            showInteractionFx('✨📣');animate('meow-cheer-hop',1300);
         }
         if(type==='pet'){
             if(!MEOW_TEST_MODE){s.mood=clamp(s.mood+5);}
-            playInteractionSequence('pet',360,1200);
-            showBubble(pick(['欸！誰准你摸……再一下。','手法普通，本喵勉強接受。','……好啦，不討厭。']),2200);
-            showInteractionFx('💗🐾');animate('meow-bounce',720);
+            playInteractionSequence('pet',240,850);
+            showBubble(pick(['ごろごろ…再摸一下。','手法普通，本喵勉強接受。','……好啦，其實很舒服ニャ。']),2400);
+            showInteractionFx('💗🐾');animate('meow-purr',1350);
         }
         if(!MEOW_TEST_MODE) savePetState(s,true);
         resetIdle();
@@ -413,7 +437,7 @@
 
     function react(type,detail={}){
         freeze(type==='boss-win'?1500:950);
-        if(type==='quiz-wrong'){setSprite(reactionImages.arms,1500);showBubble(pick(reactionLines.quizWrong));animate('meow-shake',520);}
+        if(type==='quiz-wrong'){quizStreakCount=0;setSprite(reactionImages.arms,1500);showBubble(pick(reactionLines.quizWrong));animate('meow-shake',520);}
         else if(type==='boss-win'){changePet({mood:6,energy:4,learning:6});setSprite(reactionImages.happy,1800);showBubble(pick(reactionLines.bossWin));animate('meow-party',900);makeSparks(10);}
         else if(type==='boss-lose'){setSprite(reactionImages.smug,1500);showBubble(pick(reactionLines.bossLose));animate('meow-shake',560);}
         else if(type==='writing-fail'){setSprite(reactionImages.mischief,1300);showBubble(pick(reactionLines.writingFail));animate('meow-shake',500);}
@@ -434,7 +458,17 @@
             freeze(2100);setSprite(newLv.img,2300);showBubble(`升級！Lv.${newLv.level}「${newLv.title}」解鎖 😼`,4300);animate('meow-party',1000);makeSparks(16);return;
         }
         if(source==='streakReward')return;
-        if(p>=100){setSprite(reactionImages.happy,1500);showBubble(pick(reactionLines.expBig));animate('meow-party',900);makeSparks(8);}
+        if(source==='quizCorrect'){
+            quizStreakCount++;
+            if(quizStreakCount>=3){
+                setSprite(reactionImages.happy,1600);
+                showBubble(pick([`すごいニャ！連續答對 ${quizStreakCount} 題！✨`,`完璧ニャ〜！已經 ${quizStreakCount} 連勝！🔥`,`その調子ニャ！連勝 ${quizStreakCount} 題！`]),2800);
+                animate('meow-party',950);makeSparks(10);
+                resetIdle();
+                return;
+            }
+        }
+        if(p>=100){setSprite(reactionImages.happy,1500);showBubble(pick([...reactionLines.expBig,'お疲れさまニャ〜！超級認真🍵']));animate('meow-party',900);makeSparks(8);}
         else if(p>=20){setSprite(reactionImages.wave,1200);showBubble(pick(reactionLines.expMedium));animate('meow-jump',650);}
         else{setSprite(reactionImages.mischief,1000);showBubble(pick(reactionLines.expSmall),2200);animate('meow-bounce',620);}
         resetIdle();
@@ -442,6 +476,27 @@
 
     window.meowTeacherReact=react;
     window.addEventListener('meowTeacherExp',e=>reactExp(e.detail||{}));
+
+    window.toggleMeowQuickMenu=function(event){
+        if(event)event.stopPropagation();
+        const r=document.getElementById('meow-teacher-roamer');
+        if(!r)return;
+        const isOpen=r.classList.toggle('menu-open');
+        if(isOpen){
+            animate('meow-bounce',450);
+            resetIdle();
+        }
+    };
+    window.closeMeowQuickMenu=function(){
+        const r=document.getElementById('meow-teacher-roamer');
+        if(r)r.classList.remove('menu-open');
+    };
+    document.addEventListener('click',(e)=>{
+        const r=document.getElementById('meow-teacher-roamer');
+        if(r && r.classList.contains('menu-open') && !r.contains(e.target)){
+            r.classList.remove('menu-open');
+        }
+    });
 
     window.openMeowTeacherModal=function(event){
         if(event)event.stopPropagation();
