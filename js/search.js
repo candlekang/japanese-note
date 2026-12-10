@@ -254,7 +254,33 @@
         }
     }
 
+    function syncSearchClearBtn() {
+        const input = document.getElementById('searchInput');
+        const clearBtn = document.getElementById('searchClearBtn');
+        if (!clearBtn) return;
+        const hasText = !!(input && input.value.trim());
+        clearBtn.classList.toggle('is-visible', hasText);
+    }
+
+    function clearSearchInput(event) {
+        if (event) event.stopPropagation();
+        try { playClickSound(); } catch (e) {}
+        const input = document.getElementById('searchInput');
+        const dropdown = document.getElementById('searchResultsDropdown');
+        if (input) {
+            input.value = '';
+            input.blur();
+        }
+        if (dropdown) {
+            dropdown.style.display = 'none';
+            dropdown.innerHTML = '';
+        }
+        document.getElementById('control-top-row')?.classList.remove('search-expanded');
+        syncSearchClearBtn();
+    }
+
     function handleSearchInput(inputText) {
+        syncSearchClearBtn();
         if (isSearchComposing) return;
         if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
         searchDebounceTimer = setTimeout(() => {
@@ -446,6 +472,8 @@
         const dropdown = document.getElementById('searchResultsDropdown');
         dropdown.style.display = 'none';
         document.getElementById('searchInput').value = '';
+        document.getElementById('control-top-row')?.classList.remove('search-expanded');
+        syncSearchClearBtn();
         jumpToCategory(sheetKey, wordJp, wordKanji);
     }
 
