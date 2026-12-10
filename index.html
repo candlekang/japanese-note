@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="referrer" content="no-referrer">
     <title>康康日文</title>
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=10.26">
@@ -22,7 +22,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-        <link rel="stylesheet" href="./css/app.css?v=10.48.3">
+        <link rel="stylesheet" href="./css/app.css?v=10.48.4">
 </head>
 <body class="theme-kyoto">
 
@@ -153,6 +153,11 @@
 
     <!-- 1. 翻卡模式 -->
     <div id="review-section">
+        <div class="kyoto-thumb-bar" aria-label="單手快捷操作">
+            <button type="button" class="kyoto-thumb-btn" onclick="prevCard(event)" title="上一張">◀</button>
+            <button type="button" class="kyoto-thumb-btn primary" onclick="speakFrontCard(event)" title="使用原本自然語音朗讀">🔊 聆聽發音</button>
+            <button type="button" class="kyoto-thumb-btn" onclick="nextCard(event)" title="下一張">▶</button>
+        </div>
         <div class="card-container" id="flashcard">
             <div class="card-counter-fixed" id="card-counter-fixed">0 / 0</div>
 
@@ -177,11 +182,6 @@
                     <div class="card-body-wrapper" id="card-back-content"></div>
                 </div>
             </div>
-        </div>
-        <div class="kyoto-thumb-bar" aria-label="單手快捷操作">
-            <button type="button" class="kyoto-thumb-btn" onclick="prevCard(event)" title="上一張">◀</button>
-            <button type="button" class="kyoto-thumb-btn primary" onclick="speakFrontCard(event)" title="使用原本自然語音朗讀">🔊 聆聽發音</button>
-            <button type="button" class="kyoto-thumb-btn" onclick="nextCard(event)" title="下一張">▶</button>
         </div>
         <button id="btn-unlock-more-cards" class="btn-unlock-more" onclick="unlockFullCards()">🔓 進入無限修煉模式（展開此分類所有單字）</button>
         <div class="kbd-shortcut-hint" aria-hidden="true">
@@ -1610,7 +1610,7 @@
     </div>
 </div>
 
-<script src="./js/config.js?v=10.48.3"></script>
+<script src="./js/config.js?v=10.48.4"></script>
 <script src="./js/audio.js?v=10.43.0"></script>
 <script src="./js/rpg.js?v=10.45.0"></script>
 
