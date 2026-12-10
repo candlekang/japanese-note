@@ -1271,3 +1271,135 @@ body.theme-kyoto.theme-christmas .feedback-banner button {
 body.theme-christmas .meow-santa-hat {
     display: block;
 }
+
+
+/* =========================================================
+ * 9. 口說跟讀 (#speaking-section) 統一京都活版印刷色系
+ * ========================================================= */
+body.theme-kyoto .speaking-title {
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+    color: #251f1a;
+    letter-spacing: 1px;
+}
+
+body.theme-kyoto .speaking-desc,
+body.theme-kyoto .speaking-zh,
+body.theme-kyoto .speaking-status,
+body.theme-kyoto .speaking-note {
+    color: #7d6d5b;
+}
+
+body.theme-kyoto .speaking-card {
+    background: #faf5ea;
+    border: 1.5px solid #d5c7b2;
+    border-radius: 6px 16px 6px 16px;
+    box-shadow: inset 0 0 0 4px #f5eee2;
+}
+
+body.theme-kyoto .speaking-chip {
+    background: #f3eadc;
+    border-color: #d8c7b0;
+    color: #7a4b2a;
+}
+
+body.theme-kyoto .speaking-target {
+    font-family: 'Shippori Mincho', 'Noto Sans JP', serif;
+    color: #1c1713;
+}
+
+body.theme-kyoto .speaking-source-link {
+    background: #fcf9f2;
+    border-color: rgba(198, 61, 53, 0.45);
+    color: #c63d35;
+}
+
+body.theme-kyoto .speaking-source-link:hover {
+    background: rgba(198, 61, 53, 0.08);
+    border-color: #c63d35;
+}
+
+body.theme-kyoto .speaking-action {
+    border-radius: 10px;
+    border-width: 1.5px;
+    box-shadow: 0 2px 0 rgba(58, 44, 28, 0.16);
+    transition: transform 0.12s ease, filter 0.14s ease;
+}
+
+body.theme-kyoto .speaking-action:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+body.theme-kyoto .speaking-action.listen {
+    background: #fcf9f2;
+    border-color: #251f1a;
+    color: #251f1a;
+}
+
+body.theme-kyoto .speaking-action.record {
+    background: #c63d35;
+    border-color: #9e2a24;
+    color: #fcf9f2;
+}
+
+body.theme-kyoto .speaking-action.record.listening {
+    background: #9e2a24;
+    box-shadow: 0 0 0 4px rgba(198, 61, 53, 0.22);
+}
+
+body.theme-kyoto .speaking-action.submit {
+    background: #4a6b52;
+    border-color: #36523d;
+    color: #fcf9f2;
+}
+
+body.theme-kyoto .speaking-action.next {
+    background: #f3eadc;
+    border-color: #d5c7b2;
+    color: #4a3f35;
+}
+
+body.theme-kyoto .speaking-live {
+    color: #c63d35;
+}
+
+body.theme-kyoto .speaking-live-dot {
+    background: #c63d35;
+}
+
+body.theme-kyoto .speaking-result {
+    background: #fcf9f2;
+    border-color: #d5c7b2;
+}
+
+body.theme-kyoto .speaking-score {
+    font-family: 'Shippori Mincho', serif;
+    color: #251f1a;
+}
+
+body.theme-kyoto .speaking-result-line {
+    background: #f6efe2;
+    border-color: #dfd2bf;
+    color: #3a3027;
+}
+
+body.theme-kyoto .speaking-result-label {
+    color: #8c5e3c;
+}
+
+body.theme-kyoto .speaking-grade.pass {
+    background: #e9f1ea;
+    color: #36523d;
+    border-color: #a3bfa8;
+}
+
+body.theme-kyoto .speaking-grade.retry {
+    background: #f7eedc;
+    color: #8c5e3c;
+    border-color: #d9b98b;
+}
+
+body.theme-kyoto .speaking-grade.again {
+    background: #fae8e6;
+    color: #c63d35;
+    border-color: #e3a7a2;
+}
