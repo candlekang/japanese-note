@@ -4,8 +4,8 @@
  * 之後改版本號、回報 API、Firebase 或 Google Sheet URL，優先從這裡修改。
  */
 
-const APP_VERSION = 'v10.48.0';
-const APP_UPDATE_NOTE = '🎴 京都活版印刷大改版｜手機單手操作＋雙欄響應式＋京都冬雪聖誕切換＋喵喵老師 60fps 動態與和紙選單升級';
+const APP_VERSION = 'v10.48.1';
+const APP_UPDATE_NOTE = '🎅 聖誕限定彩蛋｜切換到「🎄 聖誕版」時，喵喵老師會戴上專屬聖誕帽一起陪你背單字！';
 
 const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbyUm1thtwdwyCY3TrN7yk7Klclxs9cztFk_nx7oCg6NYucDf_uc5y0QMoggWAHXJ1Xmxg/exec';
 
