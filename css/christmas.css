@@ -1,0 +1,312 @@
+/*
+ * v10.46.0｜聖誕節限定主題 UI (body.theme-christmas)
+ * 可透過「🎄 聖誕模式」按鈕一鍵切換，關閉後完全恢復經典版風格。
+ */
+
+/* 聖誕切換按鈕（經典／聖誕模式皆可見） */
+.fortune-launch-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.xmas-toggle-btn {
+    border: 1.5px solid rgba(251, 191, 36, 0.55);
+    background: linear-gradient(135deg, #14532d 0%, #166534 100%);
+    color: #fef3c7;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    font-family: inherit;
+    line-height: 1.2;
+}
+
+.xmas-toggle-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+}
+
+.xmas-toggle-btn:active {
+    transform: translateY(0);
+}
+
+/* 燈串與飄雪容器：預設隱藏，開啟聖誕模式顯示 */
+.xmas-lights,
+.xmas-snow-layer {
+    display: none;
+    pointer-events: none;
+}
+
+/* =========================================================
+ * 聖誕模式主視覺
+ * ========================================================= */
+body.theme-christmas {
+    --bg-color: #0f241d;
+    --primary: #fbbf24;
+    --primary-dark: #b91c1c;
+    --border-color: #2f5d4b;
+    background:
+        radial-gradient(circle at 18% 10%, rgba(220, 38, 38, 0.22), transparent 36%),
+        radial-gradient(circle at 84% 12%, rgba(251, 191, 36, 0.18), transparent 34%),
+        radial-gradient(circle at 50% 90%, rgba(22, 101, 52, 0.35), transparent 55%),
+        linear-gradient(180deg, #0b1f19 0%, #122b23 48%, #0d1d24 100%);
+    background-attachment: fixed;
+    padding-top: 34px;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* 頂部發光聖誕燈串 */
+body.theme-christmas .xmas-lights {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 28px;
+    z-index: 900;
+    overflow: hidden;
+    border-top: 2px solid #14532d;
+}
+
+body.theme-christmas .xmas-lights span {
+    position: relative;
+    width: 10px;
+    height: 15px;
+    border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+    margin-top: 5px;
+    animation: xmasBulbTwinkle 2.4s ease-in-out infinite;
+}
+
+body.theme-christmas .xmas-lights span::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 2px;
+    width: 6px;
+    height: 5px;
+    border-radius: 2px 2px 0 0;
+    background: #1f2937;
+}
+
+body.theme-christmas .xmas-lights span:nth-child(4n+1) {
+    background: #ef4444;
+    box-shadow: 0 0 10px #ef4444, 0 0 18px rgba(239, 68, 68, 0.6);
+    animation-delay: 0s;
+}
+
+body.theme-christmas .xmas-lights span:nth-child(4n+2) {
+    background: #fbbf24;
+    box-shadow: 0 0 10px #fbbf24, 0 0 18px rgba(251, 191, 36, 0.6);
+    animation-delay: 0.6s;
+}
+
+body.theme-christmas .xmas-lights span:nth-child(4n+3) {
+    background: #22c55e;
+    box-shadow: 0 0 10px #22c55e, 0 0 18px rgba(34, 197, 94, 0.55);
+    animation-delay: 1.2s;
+}
+
+body.theme-christmas .xmas-lights span:nth-child(4n+4) {
+    background: #fef08a;
+    box-shadow: 0 0 10px #fef08a, 0 0 18px rgba(254, 240, 138, 0.6);
+    animation-delay: 1.8s;
+}
+
+@keyframes xmasBulbTwinkle {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.92); }
+}
+
+/* 輕量飄雪層（不遮字、不擋點擊） */
+body.theme-christmas .xmas-snow-layer {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+}
+
+body.theme-christmas .xmas-flake {
+    position: absolute;
+    top: -12%;
+    color: rgba(255, 255, 255, 0.72);
+    user-select: none;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+    animation-name: xmasSnowFall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes xmasSnowFall {
+    0% {
+        transform: translate3d(0, -5vh, 0) rotate(0deg);
+        opacity: 0;
+    }
+    12% { opacity: 0.75; }
+    85% { opacity: 0.65; }
+    100% {
+        transform: translate3d(26px, 112vh, 0) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+body.theme-christmas .container {
+    position: relative;
+    z-index: 2;
+}
+
+/* 標題 */
+body.theme-christmas h1 {
+    color: #fde68a;
+    text-shadow:
+        2px 2px 0px #7f1d1d,
+        0 0 14px rgba(251, 191, 36, 0.55),
+        0 0 26px rgba(220, 38, 38, 0.35);
+}
+
+/* 聖誕模式切換鈕：開啟時亮紅金質感 */
+body.theme-christmas .xmas-toggle-btn {
+    background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+    border-color: #fbbf24;
+    color: #fef3c7;
+    box-shadow: 0 4px 14px rgba(185, 28, 28, 0.45), 0 0 0 1px rgba(251, 191, 36, 0.25);
+}
+
+/* 登入列與 RPG 等級條 */
+body.theme-christmas .auth-bar {
+    background: linear-gradient(180deg, rgba(16, 42, 33, 0.88) 0%, rgba(12, 31, 25, 0.92) 100%);
+    border: 1.5px solid rgba(251, 191, 36, 0.42);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(254, 243, 199, 0.14);
+}
+
+body.theme-christmas .btn-auth,
+body.theme-christmas .btn-refresh {
+    background: rgba(15, 35, 28, 0.95);
+    border-color: rgba(251, 191, 36, 0.38);
+    color: #fefce8;
+}
+
+body.theme-christmas .btn-auth:hover,
+body.theme-christmas .btn-refresh:hover {
+    border-color: #fbbf24;
+    background: rgba(127, 29, 29, 0.72);
+}
+
+body.theme-christmas .rpg-exp-bar-bg {
+    background: rgba(10, 25, 20, 0.9);
+    border-color: rgba(251, 191, 36, 0.35);
+}
+
+body.theme-christmas .rpg-exp-bar-fill {
+    background: repeating-linear-gradient(
+        -45deg,
+        #dc2626 0px,
+        #dc2626 8px,
+        #fbbf24 8px,
+        #fbbf24 14px,
+        #16a34a 14px,
+        #16a34a 22px
+    );
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.55);
+}
+
+/* 今日必學跑馬燈 */
+body.theme-christmas .marquee-box {
+    background: linear-gradient(90deg, rgba(127, 29, 29, 0.52) 0%, rgba(17, 45, 35, 0.85) 100%);
+    border: 1.5px solid rgba(251, 191, 36, 0.48);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+}
+
+body.theme-christmas .marquee-tag {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    color: #fef3c7;
+    border: 1px solid rgba(254, 240, 138, 0.55);
+}
+
+/* 今日運勢按鈕 */
+body.theme-christmas .fortune-launch-btn {
+    background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
+    border-color: rgba(251, 191, 36, 0.65);
+    color: #fef3c7;
+    box-shadow: 0 4px 14px rgba(127, 29, 29, 0.42);
+}
+
+/* 控制面板（搜尋、分類、模式切換） */
+body.theme-christmas .control-panel {
+    background: linear-gradient(180deg, #fffdf9 0%, #fffaf2 100%);
+    border: 2px solid rgba(251, 191, 36, 0.6);
+    box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.34),
+        0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+body.theme-christmas .search-input:focus,
+body.theme-christmas #sheetSelect:focus {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+body.theme-christmas .mode-btn.active {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    color: #fffbeb;
+    border-color: #fbbf24;
+    box-shadow: 0 4px 12px rgba(185, 28, 28, 0.32);
+}
+
+body.theme-christmas .mode-btn:not(.active):hover {
+    background: #fef2f2;
+    color: #991b1b;
+    border-color: #fecaca;
+}
+
+/* 字卡與統計面板：溫暖雪白紙感＋金紅點綴 */
+body.theme-christmas .card-face {
+    background: linear-gradient(180deg, #ffffff 0%, #fffcf5 100%);
+    border: 2px solid rgba(251, 191, 36, 0.55);
+    box-shadow:
+        0 16px 34px rgba(0, 0, 0, 0.34),
+        0 0 0 3px rgba(22, 163, 74, 0.12);
+}
+
+body.theme-christmas .stats-container,
+body.theme-christmas .quiz-container,
+body.theme-christmas .writing-container,
+body.theme-christmas .speaking-container {
+    border: 2px solid rgba(251, 191, 36, 0.52);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.32);
+}
+
+body.theme-christmas .quest-board {
+    background: linear-gradient(135deg, #102a21 0%, #1c1917 100%);
+    border: 1.5px solid rgba(251, 191, 36, 0.45);
+}
+
+body.theme-christmas .quest-bar-fill {
+    background: linear-gradient(90deg, #dc2626 0%, #fbbf24 55%, #16a34a 100%);
+}
+
+/* 喵喵老師泡泡聖誕邊框 */
+body.theme-christmas .meow-bubble {
+    border-color: #dc2626;
+    box-shadow: 0 8px 20px rgba(127, 29, 29, 0.25);
+}
+
+/* 尊重系統減少動態偏好 */
+@media (prefers-reduced-motion: reduce) {
+    body.theme-christmas .xmas-lights span,
+    body.theme-christmas .xmas-flake {
+        animation: none !important;
+    }
+    body.theme-christmas .xmas-snow-layer {
+        display: none !important;
+    }
+}
