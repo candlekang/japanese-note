@@ -1504,3 +1504,54 @@ body.theme-kyoto #btn-submit-answer.quiz-action-btn {
     border-color: #9e2a24 !important;
     box-shadow: 0 3px 0 #7f1d1d;
 }
+
+
+/* =========================================================
+ * 11. 手機版手感修正：字卡上方操作列、解除字卡垂直滑動鎖死、禁止 iOS 輸入自動放大
+ * ========================================================= */
+body.theme-kyoto .kyoto-thumb-bar {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+/* 解除 iOS Safari 在 3D 翻卡容器上截走垂直滑動手勢的問題 */
+.card-container,
+.card-inner,
+.card-face,
+.card-front {
+    touch-action: pan-y;
+}
+
+.card-container:not(.is-flipped) .card-back {
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.card-container.is-flipped .card-front {
+    pointer-events: none;
+}
+
+.card-container.is-flipped .card-back {
+    pointer-events: auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: auto;
+    touch-action: pan-y;
+}
+
+/* iOS Safari 輸入框 font-size >= 16px 就不會觸發整頁自動放大 */
+@media (max-width: 959px) {
+    input[type="text"],
+    input[type="search"],
+    input[type="number"],
+    textarea,
+    select,
+    .search-input,
+    #sheetSelect {
+        font-size: 16px !important;
+    }
+
+    html, body {
+        touch-action: manipulation;
+    }
+}
