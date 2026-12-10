@@ -1539,16 +1539,25 @@ body.theme-kyoto .kyoto-thumb-bar {
     touch-action: pan-y;
 }
 
-/* iOS Safari 輸入框 font-size >= 16px 就不會觸發整頁自動放大 */
+/* 統一搜尋框與分類選單的高度、字級與對齊（搭配 viewport maximum-scale=1.0 防 iOS 放大） */
 @media (max-width: 959px) {
-    input[type="text"],
-    input[type="search"],
-    input[type="number"],
-    textarea,
-    select,
-    .search-input,
-    #sheetSelect {
-        font-size: 16px !important;
+    .control-top-row .search-input,
+    .control-top-row #sheetSelect {
+        height: 40px !important;
+        min-height: 40px !important;
+        font-size: 13.5px !important;
+        font-weight: 700 !important;
+        font-family: 'Noto Sans TC', 'Noto Sans JP', -apple-system, sans-serif !important;
+        line-height: 1.2 !important;
+        box-sizing: border-box !important;
+    }
+
+    .control-top-row .search-input {
+        padding: 0 34px 0 32px !important;
+    }
+
+    .control-top-row #sheetSelect {
+        padding: 0 24px 0 10px !important;
     }
 
     html, body {
