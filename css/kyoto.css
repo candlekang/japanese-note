@@ -1594,28 +1594,68 @@ body.theme-kyoto .kyoto-thumb-bar {
         transition: flex-basis 0.22s ease, opacity 0.18s ease, padding 0.22s ease;
     }
 
-    .control-top-row.search-expanded {
+    .control-top-row.search-expanded,
+    .control-top-row:has(.search-container:focus-within) {
         gap: 0;
     }
 
-    .control-top-row.search-expanded .search-container {
-        flex: 1 1 100%;
+    .control-top-row.search-expanded .search-container,
+    .control-top-row:has(.search-container:focus-within) .search-container {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
     }
 
-    .control-top-row.search-expanded #sheetSelect {
-        flex: 0 0 0;
-        width: 0;
-        min-width: 0;
-        padding-left: 0;
-        padding-right: 0;
-        border-width: 0;
-        opacity: 0;
-        overflow: hidden;
-        pointer-events: none;
+    .control-top-row.search-expanded #sheetSelect,
+    .control-top-row:has(.search-container:focus-within) #sheetSelect {
+        display: none !important;
     }
 
     body.theme-kyoto .control-panel {
         padding: 8px 10px;
         margin-bottom: 10px;
     }
+}
+
+
+/* 搜尋框右側橡皮擦清除鈕 */
+.search-container {
+    position: relative;
+}
+
+.search-input {
+    padding-right: 36px !important;
+}
+
+.search-clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(198, 61, 53, 0.1);
+    color: #c63d35;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    z-index: 5;
+    transition: background 0.14s ease, transform 0.12s ease;
+}
+
+.search-clear-btn.is-visible {
+    display: inline-flex;
+}
+
+.search-clear-btn:hover {
+    background: #c63d35;
+    color: #fcf9f2;
+}
+
+.search-clear-btn:active {
+    transform: translateY(-50%) scale(0.92);
 }
