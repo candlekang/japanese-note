@@ -1403,3 +1403,104 @@ body.theme-kyoto .speaking-grade.again {
     color: #c63d35;
     border-color: #e3a7a2;
 }
+
+
+/* =========================================================
+ * 10. 筆順手寫板 (#kana-writing-view) & 五十音／測驗按鈕統一京都書道風格
+ * ========================================================= */
+body.theme-kyoto .btn-back-kana-grid {
+    background: #fcf9f2 !important;
+    color: #c63d35 !important;
+    border: 1.5px solid #d5c7b2 !important;
+    box-shadow: 0 2px 0 #dfd2bf;
+}
+
+body.theme-kyoto .btn-back-kana-grid:hover {
+    border-color: #c63d35 !important;
+    background: #f5eee2 !important;
+}
+
+body.theme-kyoto .writing-board-card {
+    background: #f6efe2 !important;
+    border: 1.5px solid #d5c7b2 !important;
+    border-radius: 6px 18px 6px 18px !important;
+    box-shadow:
+        0 10px 24px rgba(58, 44, 28, 0.08),
+        inset 0 0 0 5px #f2e8d8,
+        inset 0 0 0 6px rgba(198, 61, 53, 0.18) !important;
+    color: #251f1a !important;
+}
+
+body.theme-kyoto .writing-title {
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif !important;
+    color: #251f1a !important;
+}
+
+body.theme-kyoto #current-writing-label {
+    color: #c63d35 !important;
+    font-family: 'Shippori Mincho', 'Noto Sans JP', serif;
+}
+
+body.theme-kyoto .canvas-container {
+    background: #fffdf8 !important;
+    border: 1.5px solid #d5c7b2 !important;
+    box-shadow: 0 6px 16px rgba(58, 44, 28, 0.09) !important;
+}
+
+body.theme-kyoto .writing-controls .btn-writing-action:nth-child(1) {
+    background: #fcf9f2 !important;
+    color: #251f1a !important;
+    border: 1.5px solid #d5c7b2 !important;
+    box-shadow: 0 2px 0 #dfd2bf;
+}
+
+body.theme-kyoto .writing-controls .btn-writing-action:nth-child(2) {
+    background: #c63d35 !important;
+    color: #fcf9f2 !important;
+    border: 1.5px solid #9e2a24 !important;
+    box-shadow: 0 2px 0 #7f1d1d;
+}
+
+body.theme-kyoto .writing-controls .btn-writing-action:nth-child(3) {
+    background: #251f1a !important;
+    color: #fcf9f2 !important;
+    border: 1.5px solid #251f1a !important;
+    box-shadow: 0 2px 0 #8c7a66;
+}
+
+body.theme-kyoto .writing-board-card > .btn-writing-action {
+    background: #4a6b52 !important;
+    color: #fcf9f2 !important;
+    border: 1.5px solid #36523d !important;
+    box-shadow: 0 3px 0 #293e2e;
+}
+
+body.theme-kyoto .writing-score-box {
+    background: #fcf9f2 !important;
+    border: 1.5px solid #d5c7b2 !important;
+    color: #251f1a !important;
+}
+
+body.theme-kyoto .writing-score-main {
+    font-family: 'Shippori Mincho', serif;
+    color: #c63d35 !important;
+}
+
+body.theme-kyoto .writing-score-note,
+body.theme-kyoto .writing-board-card > div[style*="color:#94a3b8"] {
+    color: #7d6d5b !important;
+}
+
+/* 測驗模式操作鈕順手統一京都墨黑／朱紅 */
+body.theme-kyoto .quiz-action-btn {
+    background: #251f1a !important;
+    color: #fcf9f2 !important;
+    border: 1.5px solid #251f1a !important;
+    box-shadow: 0 3px 0 #8c7a66;
+}
+
+body.theme-kyoto #btn-submit-answer.quiz-action-btn {
+    background: #c63d35 !important;
+    border-color: #9e2a24 !important;
+    box-shadow: 0 3px 0 #7f1d1d;
+}
