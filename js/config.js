@@ -4,8 +4,8 @@
  * 之後改版本號、回報 API、Firebase 或 Google Sheet URL，優先從這裡修改。
  */
 
-const APP_VERSION = 'v10.50.1';
-const APP_UPDATE_NOTE = '✨ 分類學習明細和紙化｜移除手風琴摺疊列表的冷灰藍底與亮粉副標，全面統一成京都暖和紙與焙茶色系';
+const APP_VERSION = 'v10.50.2';
+const APP_UPDATE_NOTE = '✨ 選擇測驗開考卡京都化｜將「今日修煉尚未開始」提醒卡與兩顆按鈕統一成京都和紙＋墨黑朱紅風格';
 
 const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbyUm1thtwdwyCY3TrN7yk7Klclxs9cztFk_nx7oCg6NYucDf_uc5y0QMoggWAHXJ1Xmxg/exec';
 
