@@ -4,8 +4,8 @@
  * 之後改版本號、回報 API、Firebase 或 Google Sheet URL，優先從這裡修改。
  */
 
-const APP_VERSION = 'v10.53.2';
-const APP_UPDATE_NOTE = '🃏 手機／電腦扇形手感修正｜修正 iPhone 黏住多張發光 Bug、手機改為每排 5 張看得到字、選中牌微浮不硬遮隔壁牌';
+const APP_VERSION = 'v10.53.3';
+const APP_UPDATE_NOTE = '✍️ 克漏字誤挖修正｜修正單字假名（如「ま／間」）誤挖「あります」變成「あり＿＿＿す」的 Bug，選擇測驗同步套用智慧防洩題挖空';
 
 const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbyUm1thtwdwyCY3TrN7yk7Klclxs9cztFk_nx7oCg6NYucDf_uc5y0QMoggWAHXJ1Xmxg/exec';
 

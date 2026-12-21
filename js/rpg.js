@@ -486,10 +486,29 @@
         let masked = String(sentence || '');
         let didMask = false;
 
-        for (const target of targets) {
+        // 優先比對含漢字或長度 >= 2 的核心目標，避免已挖空「間」後又拿單字假名「ま」去誤挖「あります」
+        const sortedTargets = [...targets].sort((a, b) => {
+            const aKanji = /[一-龯々]/.test(a) ? 1 : 0;
+            const bKanji = /[一-龯々]/.test(b) ? 1 : 0;
+            if (aKanji !== bKanji) return bKanji - aKanji;
+            return b.length - a.length;
+        });
+
+        for (const target of sortedTargets) {
             if (!target) continue;
+            // 若已經成功挖空，絕不再用 1 字純假名去二次誤挖其他動詞／助詞（例如 ま 誤挖 あります）
+            if (didMask && target.length === 1 && /^[ぁ-ゖァ-ヺ]$/.test(target)) {
+                continue;
+            }
             const re = buildFuriganaAwareRegex(target);
-            if (re.test(masked)) {
+            if (target === 'ま') {
+                // 即使沒漢字可挖，單字「ま」也避開禮貌形「ます／ました／ません／ましょう」
+                const safeMaRe = /ま(?!す|した|せん|しょう)/g;
+                if (safeMaRe.test(masked)) {
+                    masked = masked.replace(safeMaRe, '＿＿＿');
+                    didMask = true;
+                }
+            } else if (re.test(masked)) {
                 masked = masked.replace(re, '＿＿＿');
                 didMask = true;
             }

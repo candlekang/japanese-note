@@ -172,13 +172,34 @@
         } else {
             quizBadge = '✍️ 克漏字';
             let cloze = exampleLine1;
-            if (currentWord.kanji && currentWord.kanji.trim() !== '') {
-                cloze = cloze.split(currentWord.kanji).join('＿＿＿');
+            let didMask = false;
+
+            if (typeof extractBossClozeTargets === 'function' && typeof maskBossSentence === 'function') {
+                const targets = extractBossClozeTargets(currentWord);
+                const res = maskBossSentence(exampleLine1, targets);
+                cloze = res.masked;
+                didMask = res.didMask;
+            } else {
+                const kanji = (currentWord.kanji || '').trim();
+                const jp = (currentWord.jp || '').trim();
+                if (kanji && cloze.includes(kanji)) {
+                    cloze = cloze.split(kanji).join('＿＿＿');
+                    didMask = true;
+                }
+                if (jp && (!didMask || jp.length > 1) && cloze.includes(jp)) {
+                    cloze = cloze.split(jp).join('＿＿＿');
+                    didMask = true;
+                }
             }
-            if (currentWord.jp && currentWord.jp.trim() !== '') {
-                cloze = cloze.split(currentWord.jp).join('＿＿＿');
+
+            if (didMask) {
+                questionText = cloze;
+            } else {
+                // 若這題例句無法安全挖空，自動退回「語意反查」絕不洩題
+                questionType = 1;
+                quizBadge = '🔄 語意反查';
+                questionText = getQuizZhText(currentWord);
             }
-            questionText = cloze;
         }
 
         currentWord.activeQuestionType = questionType;
