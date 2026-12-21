@@ -22,7 +22,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-        <link rel="stylesheet" href="./css/app.css?v=10.53.0">
+        <link rel="stylesheet" href="./css/app.css?v=10.53.1">
 </head>
 <body class="theme-kyoto">
 
@@ -1634,7 +1634,7 @@
     </div>
 </div>
 
-<script src="./js/config.js?v=10.53.0"></script>
+<script src="./js/config.js?v=10.53.1"></script>
 <script src="./js/audio.js?v=10.43.0"></script>
 <script src="./js/rpg.js?v=10.49.1"></script>
 
@@ -2715,6 +2715,8 @@
         }
 
         arcEl.innerHTML = rows.map((rowIndices, rowIdx) => {
+            const mid = (rowIndices.length - 1) / 2;
+            const spreadStep = rowIndices.length >= 10 ? 2.4 : 3.6;
             return `
                 <div class="tarot-h-rail" data-row="${rowIdx}">
                     ${rowIndices.map((wordIdx, pos) => {
@@ -2722,11 +2724,13 @@
                         const isActive = wordIdx === currentIndex;
                         const isNew = isRecentlyAddedWord(item);
                         const label = escapeTarotHtml(getTarotCardWordLabel(item));
-                        const tilt = (pos % 2 === 0) ? -1.4 : 1.4;
+                        const offset = pos - mid;
+                        const angle = offset * spreadStep;
+                        const archY = Math.abs(offset) * Math.abs(offset) * 0.7;
                         return `
                             <button type="button"
                                 class="tarot-h-card ${isActive ? 'is-drawn' : ''} ${isNew ? 'is-new' : ''}"
-                                style="--h-tilt:${tilt}deg;"
+                                style="--h-angle:${angle}deg; --h-y:${archY}px; z-index:${isActive ? 45 : 10 + pos};"
                                 onclick="pickTarotCard(${wordIdx})"
                                 title="${label}">
                                 <span class="tarot-mini-border">
@@ -2741,9 +2745,26 @@
             `;
         }).join('');
 
+        // 手機手指滑過重疊牌扇時，自動把滑到的那張浮到最上層預覽！
+        arcEl.querySelectorAll('.tarot-h-rail').forEach(rail => {
+            rail.addEventListener('touchmove', (e) => {
+                if (!e.touches || !e.touches.length) return;
+                const t = e.touches[0];
+                const el = document.elementFromPoint(t.clientX, t.clientY);
+                const card = el && el.closest ? el.closest('.tarot-h-card') : null;
+                arcEl.querySelectorAll('.tarot-h-card.is-peeking').forEach(c => {
+                    if (c !== card) c.classList.remove('is-peeking');
+                });
+                if (card) card.classList.add('is-peeking');
+            }, { passive: true });
+            rail.addEventListener('touchend', () => {
+                arcEl.querySelectorAll('.tarot-h-card.is-peeking').forEach(c => c.classList.remove('is-peeking'));
+            }, { passive: true });
+        });
+
         if (hintEl) {
             const splitText = rows.length === 2 ? `（上排 ${rows[0].length} ＋ 下排 ${rows[1].length}）` : '';
-            hintEl.textContent = `✨ 今日目標 ${total} 張橫牌展開${splitText}，左右滑動找字一點即抽！`;
+            hintEl.textContent = `✨ 今日目標 ${total} 張重疊展開${splitText}，移到哪張就浮上最上層，點一下抽出！`;
         }
         if (actionBtn) {
             actionBtn.textContent = `🔀 重新洗牌（${total} 張）`;
