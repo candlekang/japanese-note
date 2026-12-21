@@ -1668,3 +1668,69 @@ body.theme-kyoto .kyoto-thumb-bar {
 .search-clear-btn:active {
     transform: translateY(-50%) scale(0.92);
 }
+
+
+/* =========================================================
+ * 13. 大魔王突襲彈窗 (#surpriseBossModal) 統一京都捲軸風格
+ * ========================================================= */
+body.theme-kyoto .boss-modal-box .modal-header {
+    background: linear-gradient(135deg, #8b2620 0%, #691b17 100%) !important;
+    border-bottom: 1.5px solid #d9a441 !important;
+}
+
+body.theme-kyoto .boss-modal-box .modal-title {
+    color: #fef3c7 !important;
+}
+
+body.theme-kyoto #boss-modal-content > div[style*="color:#fde047"] {
+    color: #8c5e3c !important;
+    font-size: 13px !important;
+}
+
+body.theme-kyoto #boss-modal-content > div[style*="background:#1e293b"] {
+    background: #f6efe2 !important;
+    border: 1.5px solid #d8c7b0 !important;
+    border-left: 4px solid #c63d35 !important;
+    color: #251f1a !important;
+}
+
+body.theme-kyoto #boss-modal-content > div[style*="background:#1e293b"] > div:first-child {
+    color: #8c5e3c !important;
+    font-weight: 700;
+}
+
+body.theme-kyoto #boss-question-text {
+    color: #1c1713 !important;
+    font-family: 'Shippori Mincho', 'Noto Sans JP', serif !important;
+    line-height: 1.65;
+}
+
+body.theme-kyoto .boss-badge {
+    background: rgba(198, 61, 53, 0.1) !important;
+    color: #c63d35 !important;
+    border: 1px solid rgba(198, 61, 53, 0.4) !important;
+}
+
+body.theme-kyoto .boss-question-zh {
+    background: #faf5ea !important;
+    border-color: #dfd2bf !important;
+    color: #5c4e41 !important;
+}
+
+body.theme-kyoto .boss-review-panel {
+    background: #f5eee2 !important;
+    border: 1px solid #d5c7b2 !important;
+    color: #251f1a !important;
+}
+
+body.theme-kyoto .boss-review-answer,
+body.theme-kyoto .boss-review-zh,
+body.theme-kyoto .boss-review-note {
+    color: #251f1a !important;
+}
+
+body.theme-kyoto .boss-test-label {
+    background: #f3eadc !important;
+    color: #7d6d5b !important;
+    border-color: #d5c7b2 !important;
+}
