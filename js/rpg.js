@@ -754,6 +754,13 @@
 
         renderBossReview(isCorrect);
 
+        const reviewPanelEl = document.getElementById('boss-review-panel');
+        if (reviewPanelEl && typeof reviewPanelEl.scrollIntoView === 'function') {
+            setTimeout(() => {
+                reviewPanelEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 60);
+        }
+
         allBtns.forEach(b => {
             b.classList.add('show-translation');
             if (b.dataset.bossUid === correctUid) {
