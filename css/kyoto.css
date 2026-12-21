@@ -2101,3 +2101,38 @@ body.theme-kyoto .progress-item-counts {
     border: 1px solid #d8c7b0 !important;
     color: #6b5b4b !important;
 }
+
+
+/* (13) 統一「選擇測驗」開考前提醒卡 (.quiz-guide-box) 為京都活版印刷風格 */
+body.theme-kyoto .quiz-guide-box {
+    background: #f6efe2 !important;
+    border: 2px dashed rgba(198, 61, 53, 0.55) !important;
+    box-shadow:
+        0 8px 20px rgba(58, 44, 28, 0.08),
+        inset 0 0 0 4px #f2e8d8 !important;
+    color: #251f1a !important;
+}
+
+body.theme-kyoto .quiz-guide-title {
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif !important;
+    color: #c63d35 !important;
+    text-shadow: none !important;
+}
+
+body.theme-kyoto .quiz-guide-desc {
+    color: #4a3f35 !important;
+}
+
+body.theme-kyoto .btn-guide-study {
+    background: #251f1a !important;
+    color: #fcf9f2 !important;
+    border: 1.5px solid #251f1a !important;
+    box-shadow: 0 3px 0 #8c7a66 !important;
+}
+
+body.theme-kyoto .btn-guide-wild {
+    background: #c63d35 !important;
+    color: #fcf9f2 !important;
+    border: 1.5px solid #9e2a24 !important;
+    box-shadow: 0 3px 0 #7f1d1d !important;
+}
