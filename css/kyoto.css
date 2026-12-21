@@ -1734,3 +1734,34 @@ body.theme-kyoto .boss-test-label {
     color: #7d6d5b !important;
     border-color: #d5c7b2 !important;
 }
+
+
+/* 修正大魔王彈窗答題後選項被 flex 壓扁與捲軸打架，確保解析完整顯示 */
+#boss-modal-content {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+}
+
+#boss-modal-content > * {
+    flex-shrink: 0 !important;
+}
+
+#boss-quiz-options {
+    max-height: none !important;
+    overflow: visible !important;
+    flex-shrink: 0 !important;
+}
+
+body.theme-kyoto .boss-review-zh {
+    background: #fcf9f2 !important;
+    border-left: 4px solid #c63d35 !important;
+    color: #251f1a !important;
+}
+
+body.theme-kyoto .boss-review-note {
+    background: #eff3ec !important;
+    border-left: 4px solid #4a6b52 !important;
+    color: #251f1a !important;
+}
