@@ -1765,3 +1765,293 @@ body.theme-kyoto .boss-review-note {
     border-left: 4px solid #4a6b52 !important;
     color: #251f1a !important;
 }
+
+
+/* =========================================================
+ * 14. v10.50.0 終極拋光：11 項版面修正與全站京都色系統一
+ * ========================================================= */
+
+/* (1) 聖誕版喵喵老師趴下／睡覺時，聖誕帽同步下移貼合頭頂不浮空 */
+.meow-teacher-roamer.meow-lazy .meow-santa-hat,
+.meow-teacher-roamer.meow-sleepy .meow-santa-hat {
+    top: 15% !important;
+    left: 25% !important;
+    transform: rotate(15deg) scale(0.92) !important;
+    transition: top 0.25s ease, transform 0.25s ease;
+}
+
+/* (2) 防止長字卡（如て形大魔王）正面進度列與底部提示重疊 */
+body.theme-kyoto .card-front {
+    justify-content: flex-start;
+    padding-top: 44px;
+    padding-bottom: 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+body.theme-kyoto .card-front .card-body-wrapper {
+    margin: auto 0;
+}
+
+body.theme-kyoto .card-front .hint {
+    position: static !important;
+    margin-top: 10px;
+    padding-top: 4px;
+    flex-shrink: 0;
+}
+
+/* (3) 修正動詞變化折疊面板底行被截斷 */
+body.theme-kyoto .card-back {
+    padding-bottom: 34px !important;
+}
+
+body.theme-kyoto .verb-conj-panel {
+    overflow: visible !important;
+    padding: 12px 12px 14px !important;
+    background: #faf5ea !important;
+    border: 1px solid #d8c7b0 !important;
+}
+
+body.theme-kyoto .verb-conj-row {
+    border-bottom-color: #e2d6c3 !important;
+}
+
+body.theme-kyoto .verb-conj-label {
+    color: #c63d35 !important;
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+}
+
+body.theme-kyoto .verb-conj-value {
+    color: #1c1713 !important;
+}
+
+body.theme-kyoto .verb-conj-note {
+    color: #7d6d5b !important;
+    padding-bottom: 2px;
+}
+
+/* (4) 手機版各模式增加底部安全留白，避免被底部導覽列遮住提交鍵 */
+@media (max-width: 959px) {
+    body.theme-kyoto {
+        padding-bottom: 116px !important;
+    }
+
+    body.theme-kyoto #quiz-section,
+    body.theme-kyoto #kana-section,
+    body.theme-kyoto #speaking-section,
+    body.theme-kyoto #stats-section {
+        margin-bottom: 28px !important;
+    }
+
+    /* (5) 修正手機版分類選單不換行且垂直置中 */
+    .control-top-row #sheetSelect {
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        line-height: 38px !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+}
+
+/* (6) 電腦版左側訪客狀態不裁切 ＋ 隱藏字卡兩側重複箭頭 */
+@media (min-width: 960px) {
+    body.theme-kyoto .auth-row-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    body.theme-kyoto .auth-row-top .user-info {
+        width: 100%;
+        flex: none;
+    }
+
+    body.theme-kyoto .auth-row-top .auth-buttons {
+        justify-content: flex-end;
+    }
+}
+
+body.theme-kyoto .card-nav-arrow {
+    display: none !important;
+}
+
+/* (7) 大魔王答題後選項改為「日文在上、中文在下一行」，絕不把日文擠成直排 */
+#boss-quiz-options .boss-option-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+}
+
+#boss-quiz-options .boss-option-zh {
+    white-space: normal !important;
+    align-self: flex-start;
+    border-radius: 8px !important;
+    line-height: 1.45 !important;
+    background: #f5eee2 !important;
+    border-color: #d8c7b0 !important;
+    color: #5c4e41 !important;
+}
+
+/* (8) 統一「⚙️ 設定目標」與「✉️ 回報問題」彈窗為京都和紙風格 */
+body.theme-kyoto .quest-setting-group,
+body.theme-kyoto .feedback-meta-card {
+    background: #f6efe2 !important;
+    border: 1px solid #d8c7b0 !important;
+    color: #251f1a !important;
+}
+
+body.theme-kyoto .quest-setting-label,
+body.theme-kyoto .feedback-meta-value,
+body.theme-kyoto .feedback-field label {
+    color: #251f1a !important;
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+}
+
+body.theme-kyoto .feedback-meta-label {
+    color: #7d6d5b !important;
+}
+
+body.theme-kyoto .btn-stepper {
+    background: #fcf9f2 !important;
+    color: #251f1a !important;
+    border: 1.5px solid #d5c7b2 !important;
+    box-shadow: 0 2px 0 #dfd2bf;
+}
+
+body.theme-kyoto .btn-stepper:hover {
+    background: #c63d35 !important;
+    color: #fcf9f2 !important;
+    border-color: #c63d35 !important;
+}
+
+body.theme-kyoto .quest-number-input,
+body.theme-kyoto #feedbackModal input,
+body.theme-kyoto #feedbackModal textarea,
+body.theme-kyoto #feedbackModal select {
+    background: #fcf9f2 !important;
+    border: 1.5px solid #d5c7b2 !important;
+    color: #251f1a !important;
+}
+
+body.theme-kyoto .quest-number-input {
+    color: #c63d35 !important;
+}
+
+body.theme-kyoto .quest-chip {
+    background: #fcf9f2 !important;
+    border: 1px solid #d5c7b2 !important;
+    color: #5c4e41 !important;
+}
+
+body.theme-kyoto .quest-chip:hover {
+    background: rgba(198, 61, 53, 0.1) !important;
+    border-color: #c63d35 !important;
+    color: #c63d35 !important;
+}
+
+body.theme-kyoto #questSettingsModal button[onclick*="saveQuestSettingsFromModal"],
+body.theme-kyoto #feedbackModal button[onclick*="submitFeedback"] {
+    background: #c63d35 !important;
+    color: #fcf9f2 !important;
+    border: 1.5px solid #9e2a24 !important;
+    box-shadow: 0 3px 0 #7f1d1d !important;
+}
+
+/* (9) 統一頁尾「發現錯字／回報問題」卡片（京都日常 vs 京都聖誕） */
+body.theme-kyoto .app-feedback-box {
+    background: #fcf9f2 !important;
+    border: 1.5px solid #d5c7b2 !important;
+    box-shadow: 0 4px 12px rgba(58, 44, 28, 0.06) !important;
+}
+
+body.theme-kyoto .app-feedback-title {
+    color: #5c4e41 !important;
+}
+
+body.theme-kyoto .app-feedback-link,
+body.theme-kyoto .app-feedback-box button {
+    background: #f5eee2 !important;
+    color: #c63d35 !important;
+    border: 1px solid #d8c7b0 !important;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-weight: 800;
+}
+
+body.theme-kyoto.theme-christmas .app-feedback-box {
+    background: rgba(16, 42, 33, 0.88) !important;
+    border-color: rgba(251, 191, 36, 0.48) !important;
+}
+
+body.theme-kyoto.theme-christmas .app-feedback-title {
+    color: #fef3c7 !important;
+}
+
+body.theme-kyoto.theme-christmas .app-feedback-box button {
+    background: #fcf9f2 !important;
+    color: #251f1a !important;
+    border-color: #fbbf24 !important;
+}
+
+/* (10) 統一動詞指南按鈕、普通型／辭書形與全部規則指南按鈕色系 */
+body.theme-kyoto [class*="-guide-launch"] {
+    background: #f6efe2 !important;
+    border: 1.5px solid #d8c7b0 !important;
+    color: #3a3027 !important;
+    box-shadow: 0 2px 0 #dfd2bf !important;
+}
+
+body.theme-kyoto [class*="-guide-launch"]:hover {
+    background: #fcf9f2 !important;
+    border-color: #c63d35 !important;
+    color: #c63d35 !important;
+}
+
+body.theme-kyoto .verb-conj-toggle,
+body.theme-kyoto .adj-conj-toggle {
+    background: #f5eee2 !important;
+    border: 1.5px solid #d5c7b2 !important;
+    color: #8c4a2f !important;
+}
+
+body.theme-kyoto .verb-dict-block,
+body.theme-kyoto [class*="verb-dict"],
+body.theme-kyoto .verb-plain-block {
+    background: #f6efe2 !important;
+    border-color: #d8c7b0 !important;
+    border-left-color: #8c5e3c !important;
+}
+
+/* (11) 統一「📊 學習進度」統計卡與 18 個分類快速導覽方塊 */
+body.theme-kyoto .stat-card {
+    background: #faf5ea !important;
+    border: 1.5px solid #d5c7b2 !important;
+    box-shadow: 0 3px 10px rgba(58, 44, 28, 0.05) !important;
+}
+
+body.theme-kyoto .stat-card .stat-num,
+body.theme-kyoto .stat-card .stat-value {
+    color: #c63d35 !important;
+    font-family: 'Shippori Mincho', serif;
+}
+
+body.theme-kyoto .category-grid-item {
+    background: #faf5ea !important;
+    border: 1.5px solid #d5c7b2 !important;
+    color: #251f1a !important;
+}
+
+body.theme-kyoto .category-grid-item .grid-count {
+    color: #8c5e3c !important;
+}
+
+body.theme-kyoto .category-grid-item:hover {
+    background: #c63d35 !important;
+    border-color: #9e2a24 !important;
+    color: #fcf9f2 !important;
+}
+
+body.theme-kyoto .category-grid-item:hover .grid-count {
+    color: #fef3c7 !important;
+}
