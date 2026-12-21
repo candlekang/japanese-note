@@ -2580,13 +2580,13 @@ body.theme-kyoto.theme-christmas .tarot-wheel-pointer {
  * 17. v10.53.0 橫式御守牌面 (B) ＋ 真・連續 60fps 旋轉圓盤 (1)
  * ========================================================= */
 
-/* 一般目標模式：真正重疊的兩排撲克／塔羅扇形橫牌，滑鼠／手指移到哪張立刻浮到最上層！ */
+/* 一般目標模式：真正重疊的撲克／塔羅扇形橫牌（手機每排 5 張看得到字、電腦每排 10 張） */
 .tarot-h-rail {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
-    padding: 18px 8px 10px;
+    padding: 12px 4px 6px;
     box-sizing: border-box;
     overflow: visible;
 }
@@ -2594,16 +2594,16 @@ body.theme-kyoto.theme-christmas .tarot-wheel-pointer {
 .tarot-h-card {
     position: relative;
     flex: 0 0 auto;
-    width: 82px;
-    height: 44px;
-    margin-left: -56px;
+    width: 78px;
+    height: 40px;
+    margin-left: -16px;
     padding: 3px;
     border-radius: 9px;
     border: 1.5px solid #b8332c;
     background:
         repeating-linear-gradient(45deg, rgba(251, 191, 36, 0.12) 0 4px, transparent 4px 8px),
         linear-gradient(155deg, #9e2a24 0%, #6d1916 100%);
-    box-shadow: -3px 4px 10px rgba(37, 31, 26, 0.28);
+    box-shadow: -3px 4px 10px rgba(37, 31, 26, 0.25);
     cursor: pointer;
     transform: translateY(var(--h-y, 0px)) rotate(var(--h-angle, 0deg));
     transform-origin: 50% 100%;
@@ -2614,24 +2614,37 @@ body.theme-kyoto.theme-christmas .tarot-wheel-pointer {
     margin-left: 0;
 }
 
-.tarot-h-card:hover,
+/* 僅在有真正滑鼠的裝置套用 :hover，徹底根治 iPhone 點過後多張一起黏住發光的問題 */
+@media (hover: hover) and (pointer: fine) {
+    .tarot-h-card:hover {
+        transform: translateY(-12px) rotate(0deg) scale(1.12) !important;
+        border: 2px solid #fbbf24 !important;
+        background: linear-gradient(155deg, #c63d35 0%, #8b2620 100%) !important;
+        box-shadow: 0 12px 22px rgba(158, 42, 36, 0.42), 0 0 0 2px rgba(251, 191, 36, 0.32) !important;
+        z-index: 60 !important;
+    }
+}
+
 .tarot-h-card.is-peeking {
-    transform: translateY(-16px) rotate(0deg) scale(1.16) !important;
+    transform: translateY(-12px) rotate(0deg) scale(1.12) !important;
     border: 2px solid #fbbf24 !important;
     background: linear-gradient(155deg, #c63d35 0%, #8b2620 100%) !important;
-    box-shadow: 0 12px 24px rgba(158, 42, 36, 0.45), 0 0 0 2px rgba(251, 191, 36, 0.35) !important;
+    box-shadow: 0 12px 22px rgba(158, 42, 36, 0.42), 0 0 0 2px rgba(251, 191, 36, 0.32) !important;
     z-index: 60 !important;
 }
 
 .tarot-h-card.is-drawn {
-    transform: translateY(-10px) rotate(0deg) scale(1.08);
+    transform: translateY(calc(var(--h-y, 0px) - 7px)) rotate(var(--h-angle, 0deg)) scale(1.04);
     border: 2px solid #fbbf24;
     background: linear-gradient(155deg, #c63d35 0%, #8b2620 100%);
-    box-shadow: 0 10px 20px rgba(198, 61, 53, 0.42), 0 0 0 2.5px rgba(251, 191, 36, 0.32);
+    box-shadow: 0 8px 18px rgba(198, 61, 53, 0.38), 0 0 0 2px rgba(251, 191, 36, 0.3);
     z-index: 45;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 640px) {
+    .tarot-h-rail {
+        padding: 16px 8px 8px;
+    }
     .tarot-h-card {
         width: 108px;
         height: 46px;
