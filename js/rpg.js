@@ -358,6 +358,184 @@
             .replace(/'/g, '&#039;');
     }
 
+    function getBossOptionLabel(word) {
+        if (!word) return '（未提供日文）';
+        const jp = String(word.jp || '').trim();
+        const kanji = String(word.kanji || '').trim();
+        if (jp === '動詞て形' && kanji) {
+            return `動詞て形 ＋ ${kanji}`;
+        }
+        return jp || kanji || '（未提供日文）';
+    }
+
+    function getBossWordUid(word) {
+        if (!word) return '';
+        return `${word.catKey || ''}::${word.jp || ''}::${word.kanji || ''}`;
+    }
+
+    function isValidBossCandidate(word) {
+        if (!word || word.isIntroCard) return false;
+        const jp = String(word.jp || '').trim();
+        if (!jp || jp.length > 30) return false;
+        if (jp.includes('我是誰') || jp.includes('導讀字卡') || jp.includes('核心觀念') || jp.includes('計數系統')) return false;
+        if (jp === word.catName) return false;
+        return true;
+    }
+
+    function escapeBossRegex(str) {
+        return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function expandBossInflections(token) {
+        const out = [token];
+        const rules = [
+            [/ます$/, ['ました', 'ません', 'ませんでした', 'ましょう', 'て']],
+            [/しまう$/, ['しまった', 'しまいます', 'しまいました', 'しまって', 'ちゃう', 'ちゃった']],
+            [/しまいます$/, ['しまいました', 'しまう', 'しまった', 'しまって']],
+            [/いる$/, ['いた', 'います', 'いました', 'いない', 'いません']],
+            [/いく$/, ['いった', 'いきます', 'いきました', '行きます', '行きました', '行った']],
+            [/行く$/, ['行った', '行きます', '行きました', 'いきます', 'いきました']],
+            [/くる$/, ['きた', 'きます', 'きました', '来ます', '来ました', '来た']],
+            [/来る$/, ['来た', '来ます', '来ました', 'きます', 'きました']],
+            [/みる$/, ['みた', 'みます', 'みました', 'みて']],
+            [/おく$/, ['おいた', 'おきます', 'おきました', 'おいて']],
+            [/ある$/, ['あった', 'あります', 'ありました']],
+            [/ない$/, ['なかった', 'なく', 'なくて']],
+            [/です$/, ['でした', 'だ', 'だった']],
+            [/たい$/, ['たかった', 'たくない']]
+        ];
+        rules.forEach(([re, subs]) => {
+            if (re.test(token)) {
+                subs.forEach(s => out.push(token.replace(re, s)));
+            }
+        });
+        return out;
+    }
+
+    function extractBossClozeTargets(word) {
+        if (!word) return [];
+        const rawSources = [];
+        const jp = String(word.jp || '').trim();
+        const kanji = String(word.kanji || '').trim();
+
+        if (jp && jp !== '動詞て形') rawSources.push(jp);
+        // 僅在 kanji 看起來像日文詞形（非長篇中文解釋）時納入比對
+        if (kanji && kanji.length <= 24 && !/[，。！？：；]/.test(kanji)) {
+            rawSources.push(kanji);
+        }
+
+        const candidateSet = new Set();
+        const addClean = (str) => {
+            const cleaned = String(str || '')
+                .replace(/^[～〜~＋+\s「『(（]+/, '')
+                .replace(/[～〜~＋+\s」』)）]+$/, '')
+                .trim();
+            if (!cleaned) return;
+            // 若只剩標點或純英文/中文說明，略過
+            if (!/[ぁ-ゖァ-ヺ一-龯々]/.test(cleaned)) return;
+            expandBossInflections(cleaned).forEach(v => {
+                if (v && v.length >= 1) candidateSet.add(v);
+            });
+        };
+
+        rawSources.forEach(src => {
+            // 1. 先抽括號內的日文替換讀音／變化（例如 しまう(しまいます)）
+            const parenMatches = src.match(/[（(]([ぁ-ゖァ-ヺ一-龯々／/]+)[）)]/g) || [];
+            parenMatches.forEach(m => {
+                const inner = m.slice(1, -1);
+                if (!/提示|助詞|副詞|名詞|動詞|形容詞|口語|書面|禮貌|委婉|接續|目的/.test(inner)) {
+                    inner.split(/[／/・、\s]+/).forEach(addClean);
+                }
+            });
+
+            // 2. 去掉括號說明後，再依斜線與符號切出所有變體
+            const withoutParens = src.replace(/[（(][^）)]*[）)]/g, '');
+            [src, withoutParens].forEach(variant => {
+                variant.split(/[／/・、\n]+/).forEach(part => {
+                    addClean(part);
+                    // 若含「〜か、動詞」這類佔位詞，去掉「動詞/名詞/形容詞」再試一次
+                    const strippedPlaceholder = part.replace(/(?:動詞|名詞|形容詞|い形|な形|普通形|辞書形|て形|た形|ない形|V|N|A)/g, '').replace(/[、,]/g, '').trim();
+                    if (strippedPlaceholder && strippedPlaceholder !== part) {
+                        addClean(strippedPlaceholder);
+                    }
+                });
+            });
+        });
+
+        const list = Array.from(candidateSet).sort((a, b) => b.length - a.length);
+        // 若已有長度 >= 2 的片語，避免單一字元誤挖不相干的假名（除非條目本身就是 1 字助詞如 は/が/に/を/で）
+        const hasMultiChar = list.some(t => t.length >= 2);
+        const jpCoreLen = jp.replace(/[（(][^）)]*[）)]/g, '').replace(/[～〜~\s]/g, '').length;
+        return (hasMultiChar && jpCoreLen > 1) ? list.filter(t => t.length >= 2) : list;
+    }
+
+    function buildFuriganaAwareRegex(target) {
+        const chars = Array.from(target);
+        const pattern = chars.map(ch => {
+            const esc = escapeBossRegex(ch);
+            // 漢字後方允許夾帶行內振假名（例：決(き)まった）
+            if (/[一-龯々〆ヵヶ]/.test(ch)) {
+                return `${esc}(?:[（(][ぁ-ゖァ-ヺー・\\s]+[）)])?`;
+            }
+            return esc;
+        }).join('');
+        return new RegExp(pattern, 'g');
+    }
+
+    function maskBossSentence(sentence, targets) {
+        let masked = String(sentence || '');
+        let didMask = false;
+
+        for (const target of targets) {
+            if (!target) continue;
+            const re = buildFuriganaAwareRegex(target);
+            if (re.test(masked)) {
+                masked = masked.replace(re, '＿＿＿');
+                didMask = true;
+            }
+        }
+        // 合併相鄰重複底線
+        masked = masked.replace(/(＿＿＿)+/g, '＿＿＿');
+        return { masked, didMask };
+    }
+
+    function buildBossQuestion(word) {
+        const rawExample = (typeof getQuizExampleText === 'function') ? (getQuizExampleText(word) || '') : '';
+        const lines = rawExample.split('\n').map(s => s.trim()).filter(Boolean);
+        const targets = extractBossClozeTargets(word);
+
+        if (lines.length > 0 && targets.length > 0) {
+            // 優先檢查是否為 A: / B: 對話型例句（合併前兩行對話一起挖空）
+            const isDialogue = lines.length >= 2 && (/^[ABＡＢ]\s*[:：]/.test(lines[0]) || /^[ABＡＢ]\s*[:：]/.test(lines[1]));
+            if (isDialogue) {
+                const dialogueBlock = `${lines[0]}\n${lines[1]}`;
+                const res = maskBossSentence(dialogueBlock, targets);
+                if (res.didMask) {
+                    return { mode: 'cloze', masked: true, text: `【${word.catName}・情境填空】\n${res.masked}` };
+                }
+            }
+
+            // 否則逐行尋找含日文且能成功挖空的那一行
+            for (const line of lines) {
+                if (!/[ぁ-ゖァ-ヺ]/.test(line)) continue;
+                const res = maskBossSentence(line, targets);
+                if (res.didMask) {
+                    return { mode: 'cloze', masked: true, text: `【${word.catName}・例句填空】\n${res.masked}` };
+                }
+            }
+        }
+
+        // 防洩題保險：無法安全挖空時，改出「看中文意思選日文」，絕不把答案印在題目上！
+        const zhMeaning = (typeof getQuizZhText === 'function' ? getQuizZhText(word) : '') ||
+                          (typeof getWordZhText === 'function' ? getWordZhText(word) : '') || '';
+        const firstZh = zhMeaning.split('\n').map(s => s.trim()).filter(Boolean)[0] || '請選出符合此分類的正確日文表達';
+        return {
+            mode: 'meaning',
+            masked: false,
+            text: `【${word.catName}・看中文選日文】\n${firstZh}`
+        };
+    }
+
     function renderBossReview(isCorrect) {
         const panel = document.getElementById('boss-review-panel');
         const answerEl = document.getElementById('boss-review-answer');
@@ -367,8 +545,9 @@
 
         const zh = getQuizZhText(currentBossWord) || '目前這筆資料沒有中文解釋。';
         const note = getBossReviewNote(currentBossWord);
+        const displayLabel = getBossOptionLabel(currentBossWord);
 
-        answerEl.innerHTML = `${isCorrect ? '✅' : '📌'} 正解：<strong>${escapeBossHTML(currentBossWord.jp)}</strong> <span style="font-size:13px;color:#64748b;font-weight:800;">｜${escapeBossHTML(zh.split('\n')[0] || zh)}</span>`;
+        answerEl.innerHTML = `${isCorrect ? '✅' : '📌'} 正解：<strong>${escapeBossHTML(displayLabel)}</strong> <span style="font-size:13px;color:#64748b;font-weight:800;">｜${escapeBossHTML(zh.split('\n')[0] || zh)}</span>`;
         zhEl.innerHTML = `🇹🇼 中文意思<br>${escapeBossHTML(zh).replace(/\n/g, '<br>')}`;
 
         if (note) {
@@ -421,49 +600,58 @@
             if (k.startsWith('jp_progress_')) {
                 const w = k.replace('jp_progress_', '');
                 const p = JSON.parse(localStorage.getItem(k));
-                if (p.read > 0 && p.quiz === 0 && globalWordDataMap[w] && !globalWordDataMap[w].isIntroCard) {
+                if (p.read > 0 && p.quiz === 0 && globalWordDataMap[w] && isValidBossCandidate(globalWordDataMap[w])) {
                     weakCandidates.push(globalWordDataMap[w]);
                 }
             }
         }
 
         const grammarTrapKeys = ['sheet2', 'sheet3', 'sheet10', 'sheet11', 'sheet13', 'sheet15', 'sheet17', 'sheet19', 'sheet21', 'sheet22'];
-        let grammarCandidates = allSearchableWords.filter(item => grammarTrapKeys.includes(item.catKey) && !item.isIntroCard);
+        let grammarCandidates = allSearchableWords.filter(item => grammarTrapKeys.includes(item.catKey) && isValidBossCandidate(item));
+
+        const pickBestBossWord = (pool) => {
+            if (!pool.length) return null;
+            // 優先從能成功挖出 ＿＿＿ 的題目中抽取，確保大魔王題目絕不洩題
+            const clozeReady = pool.filter(item => buildBossQuestion(item).masked);
+            const targetPool = clozeReady.length > 0 ? clozeReady : pool;
+            return targetPool[Math.floor(Math.random() * targetPool.length)];
+        };
 
         let isWeakness = false;
         if (weakCandidates.length > 0 && Math.random() > 0.4) {
-            currentBossWord = weakCandidates[Math.floor(Math.random() * weakCandidates.length)];
+            currentBossWord = pickBestBossWord(weakCandidates);
             isWeakness = true;
         } else if (grammarCandidates.length > 0) {
-            currentBossWord = grammarCandidates[Math.floor(Math.random() * grammarCandidates.length)];
+            currentBossWord = pickBestBossWord(grammarCandidates);
             isWeakness = false;
         } else {
-            const pool = allSearchableWords.filter(w => !w.isIntroCard);
-            currentBossWord = pool[Math.floor(Math.random() * pool.length)];
+            const pool = allSearchableWords.filter(isValidBossCandidate);
+            currentBossWord = pickBestBossWord(pool);
         }
+
+        if (!currentBossWord) return;
 
         document.getElementById('boss-quest-badge').textContent = isWeakness ? '🎯 弱點狙擊（遺忘盲區狙擊）' : '⚔️ 文法魔王陷阱（句型助詞特訓）';
 
-        const rawExample = getQuizExampleText(currentBossWord);
-        const exampleLine1 = (rawExample.split('\n')[0] || rawExample).trim();
-        let questionText = '';
+        const builtQuestion = buildBossQuestion(currentBossWord);
+        document.getElementById('boss-question-text').textContent = builtQuestion.text;
 
-        if (exampleLine1 !== '') {
-            let cloze = exampleLine1;
-            if (currentBossWord.kanji && currentBossWord.kanji.trim() !== '') {
-                cloze = cloze.split(currentBossWord.kanji).join('＿＿＿');
+        const correctUid = getBossWordUid(currentBossWord);
+        const correctLabel = getBossOptionLabel(currentBossWord);
+        const seenLabels = new Set([correctLabel]);
+        const wrongCandidates = [];
+        const shuffledPool = allSearchableWords
+            .filter(w => isValidBossCandidate(w) && getBossWordUid(w) !== correctUid)
+            .sort(() => Math.random() - 0.5);
+
+        for (const w of shuffledPool) {
+            const lbl = getBossOptionLabel(w);
+            if (!seenLabels.has(lbl)) {
+                seenLabels.add(lbl);
+                wrongCandidates.push(w);
+                if (wrongCandidates.length >= 3) break;
             }
-            if (currentBossWord.jp && currentBossWord.jp.trim() !== '') {
-                cloze = cloze.split(currentBossWord.jp).join('＿＿＿');
-            }
-            questionText = `【${currentBossWord.catName}】\n${cloze}`;
-        } else {
-            questionText = `【${currentBossWord.catName}】\n${currentBossWord.jp}`;
         }
-
-        document.getElementById('boss-question-text').textContent = questionText;
-
-        let wrongCandidates = allSearchableWords.filter(w => w.jp !== currentBossWord.jp && !w.isIntroCard).sort(() => Math.random() - 0.5).slice(0, 3);
         let options = [currentBossWord].concat(wrongCandidates).sort(() => Math.random() - 0.5);
 
         const optionsContainer = document.getElementById('boss-quiz-options');
@@ -473,8 +661,8 @@
         options.forEach((opt, idx) => {
             const btn = document.createElement('button');
             btn.className = 'quiz-btn';
-            btn.dataset.bossJp = opt.jp || '';
-            const jpText = opt.jp || '（未提供日文）';
+            btn.dataset.bossUid = getBossWordUid(opt);
+            const jpText = getBossOptionLabel(opt);
             const zhText = getQuizZhText(opt) || '未提供中文';
             btn.innerHTML = `
                 <div class="boss-option-row">
@@ -524,7 +712,10 @@
         document.getElementById('btn-boss-submit').style.display = 'none';
         document.getElementById('btn-boss-flee').style.display = 'none';
         const feedbackEl = document.getElementById('boss-quiz-feedback');
-        const isCorrect = selectedBossOption.jp === currentBossWord.jp;
+        const correctUid = getBossWordUid(currentBossWord);
+        const selectedUid = getBossWordUid(selectedBossOption);
+        const isCorrect = selectedUid === correctUid;
+        const correctDisplay = getBossOptionLabel(currentBossWord);
 
         if (isCorrect) {
             playSuccessSound();
@@ -548,8 +739,8 @@
         } else {
             playWrongSound();
             feedbackEl.textContent = currentBossIsTestMode
-                ? `🧪 測試挑戰失敗！正解是：${currentBossWord.jp}`
-                : `💀 挑戰失敗！正解是：${currentBossWord.jp}`;
+                ? `🧪 測試挑戰失敗！正解是：${correctDisplay}`
+                : `💀 挑戰失敗！正解是：${correctDisplay}`;
             feedbackEl.className = 'quiz-feedback error';
             if (!currentBossIsTestMode && typeof window.meowTeacherReact === 'function') {
                 window.meowTeacherReact('boss-lose');
@@ -565,9 +756,9 @@
 
         allBtns.forEach(b => {
             b.classList.add('show-translation');
-            if (b.dataset.bossJp === currentBossWord.jp) {
+            if (b.dataset.bossUid === correctUid) {
                 b.classList.add('correct');
-            } else if (b.dataset.bossJp === selectedBossOption.jp) {
+            } else if (b.dataset.bossUid === selectedUid) {
                 b.classList.add('wrong');
             }
         });

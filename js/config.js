@@ -4,8 +4,8 @@
  * 之後改版本號、回報 API、Firebase 或 Google Sheet URL，優先從這裡修改。
  */
 
-const APP_VERSION = 'v10.48.7';
-const APP_UPDATE_NOTE = '📱 控制列視覺對齊｜統一手機版搜尋框與分類選單字級（13.5px）與等高（40px），視覺更和諧俐落';
+const APP_VERSION = 'v10.49.0';
+const APP_UPDATE_NOTE = '⚔️ 大魔王題庫防洩題升級｜智慧拆解文法符號／振假名／動詞變化／對話例句挖空、無例句改考中文選日文，並統一京都捲軸彈窗風格';
 
 const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbyUm1thtwdwyCY3TrN7yk7Klclxs9cztFk_nx7oCg6NYucDf_uc5y0QMoggWAHXJ1Xmxg/exec';
 
