@@ -4,8 +4,8 @@
  * 之後改版本號、回報 API、Firebase 或 Google Sheet URL，優先從這裡修改。
  */
 
-const APP_VERSION = 'v10.51.0';
-const APP_UPDATE_NOTE = '🃏 花札扇形抽牌＋新單字自動追蹤上線｜新增「🆕 最近新增」「🌱 還沒複習過」牌組、綜合大亂鬥新字加權、字卡「新/初」朱印與塔羅扇形抽牌模式';
+const APP_VERSION = 'v10.52.0';
+const APP_UPDATE_NOTE = '🎡 扇形抽牌大進化｜牌面直排顯示真實單字、依每日目標自動上下雙排（如20張→上10下10）、無限修煉模式升級成 360° 圓形花札轉盤';
 
 const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbyUm1thtwdwyCY3TrN7yk7Klclxs9cztFk_nx7oCg6NYucDf_uc5y0QMoggWAHXJ1Xmxg/exec';
 
