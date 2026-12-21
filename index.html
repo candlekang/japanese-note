@@ -22,7 +22,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-        <link rel="stylesheet" href="./css/app.css?v=10.52.0">
+        <link rel="stylesheet" href="./css/app.css?v=10.53.0">
 </head>
 <body class="theme-kyoto">
 
@@ -1634,7 +1634,7 @@
     </div>
 </div>
 
-<script src="./js/config.js?v=10.52.0"></script>
+<script src="./js/config.js?v=10.53.0"></script>
 <script src="./js/audio.js?v=10.43.0"></script>
 <script src="./js/rpg.js?v=10.49.1"></script>
 
@@ -2373,7 +2373,10 @@
     let reviewViewMode = 'single';
     let tarotFanIndices = [];
     let isInfiniteReviewMode = false;
-    let tarotWheelRotation = 0;
+    let tarotWheelStep = 0;
+    let tarotWheelAnchor = 0;
+    let tarotWheelMounted = false;
+    let tarotWheelTouchStartX = null;
 
     function getWordSeenKey(item) {
         if (!item) return '';
@@ -2493,30 +2496,35 @@
         const jp = String(item.jp || '').trim();
         const kanji = String(item.kanji || '').trim();
         let text = jp;
-        // 若有簡短日文漢字（非英文也非長篇中文解釋），優先顯示漢字更直覺
-        if (kanji && kanji !== jp && kanji.length <= 8 && !/[a-zA-Z，。！？：；]/.test(kanji)) {
+        // 若是て形大魔王，顯示「て形＋接續」更清楚
+        if (jp === '動詞て形' && kanji) {
+            text = `て形＋${kanji}`;
+        } else if (kanji && kanji !== jp && kanji.length <= 10 && !/[a-zA-Z，。！？：；]/.test(kanji)) {
             text = kanji;
         }
-        // 去掉行內振假名括號，避免窄牌面過長
+        // 去掉行內振假名括號，保留完整橫寫句型
         text = text.replace(/([一-龯々〆ヵヶ]+)[（(][ぁ-ゖァ-ヺー・\s]+[）)]/g, '$1').trim();
-        if (text.length > 6) text = text.slice(0, 6) + '…';
+        if (text.length > 14) text = text.slice(0, 14) + '…';
         return text || '單字';
     }
 
     function handleTarotStageAction() {
-        if (isInfiniteReviewMode) {
-            spinTarotWheelNext();
+        if (isInfiniteReviewMode || (Array.isArray(currentList) && currentList.length > 30)) {
+            spinTarotWheelBy(1);
         } else {
             dealTarotFan(true);
         }
     }
 
-    function spinTarotWheelNext() {
-        if (!Array.isArray(currentList) || currentList.length === 0) return;
+    // 🎡 真・連續旋轉圓盤：不重畫 DOM，只平滑旋轉圓環並更新背面對角槽位！
+    function spinTarotWheelBy(deltaSteps) {
+        if (!Array.isArray(currentList) || currentList.length === 0 || !deltaSteps) return;
         try { playPageFlipSound(); } catch (e) {}
         userHasSelectedCard = true;
-        currentIndex = (currentIndex + 1) % currentList.length;
-        tarotWheelRotation -= 30; // 12 張圓盤每次轉 30 度
+        const total = currentList.length;
+        tarotWheelStep += deltaSteps;
+        currentIndex = ((tarotWheelAnchor + tarotWheelStep) % total + total) % total;
+
         const flashcard = document.getElementById('flashcard');
         if (flashcard) {
             flashcard.classList.remove('is-flipped', 'card-draw-pop');
@@ -2524,7 +2532,117 @@
             flashcard.classList.add('card-draw-pop');
         }
         updateReviewUI();
-        dealTarotFan(false);
+        syncTarotWheelSlots();
+    }
+
+    function mountTarotWheelDOM() {
+        const arcEl = document.getElementById('tarot-fan-arc');
+        if (!arcEl) return;
+
+        const slotsHtml = Array.from({ length: 12 }, (_, slotIdx) => {
+            const baseAngle = slotIdx * 30;
+            return `
+                <button type="button"
+                    class="tarot-wheel-card"
+                    data-slot="${slotIdx}"
+                    style="--slot-angle:${baseAngle}deg;"
+                    onclick="onTarotWheelSlotClick(${slotIdx})">
+                    <span class="tarot-mini-border">
+                        <span class="tarot-dot-new" style="display:none;">新</span>
+                        <span class="tarot-card-word"></span>
+                    </span>
+                </button>
+            `;
+        }).join('');
+
+        arcEl.innerHTML = `
+            <div class="tarot-wheel-viewport" id="tarot-wheel-viewport">
+                <div class="tarot-wheel-pointer" aria-hidden="true">▼</div>
+                <div class="tarot-wheel-ring" id="tarot-wheel-ring">
+                    ${slotsHtml}
+                </div>
+                <div class="tarot-wheel-hub">
+                    <button type="button" class="tarot-wheel-hub-nav" onclick="spinTarotWheelBy(-1)" title="順時針轉回上一張">◀</button>
+                    <button type="button" class="tarot-wheel-hub-nav primary" onclick="spinTarotWheelBy(1)" title="逆時針轉到下一張">▶</button>
+                </div>
+            </div>
+        `;
+
+        // 支援手機在圓盤上直接左右滑動轉圈！
+        const vp = document.getElementById('tarot-wheel-viewport');
+        if (vp) {
+            vp.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches.length === 1) {
+                    tarotWheelTouchStartX = e.touches[0].clientX;
+                }
+            }, { passive: true });
+            vp.addEventListener('touchend', (e) => {
+                if (tarotWheelTouchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+                const dx = e.changedTouches[0].clientX - tarotWheelTouchStartX;
+                tarotWheelTouchStartX = null;
+                if (Math.abs(dx) >= 28) {
+                    // 往左滑 → 逆時針轉到下一張；往右滑 → 順時針轉回上一張
+                    spinTarotWheelBy(dx < 0 ? 1 : -1);
+                }
+            }, { passive: true });
+        }
+        tarotWheelMounted = true;
+    }
+
+    function syncTarotWheelSlots() {
+        const ringEl = document.getElementById('tarot-wheel-ring');
+        if (!ringEl || !Array.isArray(currentList) || currentList.length === 0) return;
+
+        const total = currentList.length;
+        const ringCount = 12;
+        const stepDeg = 360 / ringCount;
+
+        // 整個圓盤以 CSS transition 真實平滑旋轉！
+        ringEl.style.transform = `rotate(${-tarotWheelStep * stepDeg}deg)`;
+
+        const topSlot = ((tarotWheelStep % ringCount) + ringCount) % ringCount;
+        const slotEls = ringEl.querySelectorAll('.tarot-wheel-card');
+
+        slotEls.forEach((btn, slotIdx) => {
+            // 計算此實體槽位相對 12 點鐘的帶號距離（-6 .. +5）
+            // 左邊永遠是上 1 (-1)、上 2 (-2)...；右邊永遠是下 1 (+1)、下 2 (+2)...
+            const rel = ((slotIdx - topSlot + 18) % ringCount) - 6;
+            const wordIdx = ((tarotWheelAnchor + tarotWheelStep + rel) % total + total) % total;
+            const item = currentList[wordIdx];
+            const label = getTarotCardWordLabel(item);
+            const isActive = rel === 0;
+            const isNew = isRecentlyAddedWord(item);
+
+            btn.dataset.rel = String(rel);
+            btn.dataset.wordIdx = String(wordIdx);
+            btn.title = label;
+            btn.classList.toggle('is-drawn', isActive);
+            btn.classList.toggle('is-prev', rel === -1);
+            btn.classList.toggle('is-next', rel === 1);
+            btn.classList.toggle('is-back-hidden', Math.abs(rel) >= 5);
+
+            const wordSpan = btn.querySelector('.tarot-card-word');
+            if (wordSpan && wordSpan.textContent !== label) {
+                wordSpan.textContent = label;
+            }
+            const dotNew = btn.querySelector('.tarot-dot-new');
+            if (dotNew) {
+                dotNew.style.display = isNew ? 'flex' : 'none';
+            }
+        });
+    }
+
+    function onTarotWheelSlotClick(slotIdx) {
+        const ringEl = document.getElementById('tarot-wheel-ring');
+        if (!ringEl) return;
+        const btn = ringEl.querySelector(`.tarot-wheel-card[data-slot="${slotIdx}"]`);
+        if (!btn) return;
+        const rel = parseInt(btn.dataset.rel || '0', 10);
+        if (rel === 0) {
+            if (typeof flipCard === 'function') flipCard();
+            return;
+        }
+        spinTarotWheelBy(rel);
     }
 
     function dealTarotFan(forceReshuffle = false) {
@@ -2536,55 +2654,39 @@
 
         if (!Array.isArray(currentList) || currentList.length === 0) {
             stageEl.classList.remove('is-wheel-mode');
+            tarotWheelMounted = false;
             arcEl.innerHTML = '<div style="font-size:12px;color:#7d6d5b;padding:20px;">單字載入中…</div>';
             return;
         }
 
         const total = currentList.length;
 
-        // ♾️ 無限修煉模式（或單次展開 > 30 張）：變成圓形花札轉盤，轉圈抽下一張！
+        // ♾️ 無限修煉模式（或單次展開 > 30 張）：真・連續旋轉圓盤（不重建 DOM！）
         if (isInfiniteReviewMode || total > 30) {
             stageEl.classList.add('is-wheel-mode');
-            const ringCount = Math.min(12, total);
-            const ringIndices = [];
-            for (let i = 0; i < ringCount; i++) {
-                ringIndices.push((currentIndex + i) % total);
+            if (!tarotWheelMounted || !document.getElementById('tarot-wheel-ring')) {
+                tarotWheelAnchor = currentIndex;
+                tarotWheelStep = 0;
+                mountTarotWheelDOM();
+            } else {
+                // 若外部按 ◀/▶ 改變 currentIndex，同步平滑旋轉圓盤 1 格！
+                const expectedIdx = ((tarotWheelAnchor + tarotWheelStep) % total + total) % total;
+                if (expectedIdx !== currentIndex) {
+                    let diff = currentIndex - expectedIdx;
+                    if (diff > total / 2) diff -= total;
+                    if (diff < -total / 2) diff += total;
+                    if (Math.abs(diff) <= 5) {
+                        tarotWheelStep += diff;
+                    } else {
+                        tarotWheelAnchor = currentIndex;
+                        tarotWheelStep = 0;
+                    }
+                }
             }
-            const stepDeg = 360 / ringCount;
-
-            arcEl.innerHTML = `
-                <div class="tarot-wheel-viewport">
-                    <div class="tarot-wheel-pointer" aria-hidden="true">▼</div>
-                    <div class="tarot-wheel-ring" style="--wheel-rot:${tarotWheelRotation}deg;">
-                        ${ringIndices.map((wordIdx, pos) => {
-                            const item = currentList[wordIdx];
-                            const label = escapeTarotHtml(getTarotCardWordLabel(item));
-                            const isActive = wordIdx === currentIndex;
-                            const isNew = isRecentlyAddedWord(item);
-                            const angle = pos * stepDeg - tarotWheelRotation;
-                            return `
-                                <button type="button"
-                                    class="tarot-wheel-card ${isActive ? 'is-drawn' : ''} ${isNew ? 'is-new' : ''}"
-                                    style="--slot-angle:${angle}deg;"
-                                    onclick="pickTarotCard(${wordIdx})"
-                                    title="${label}">
-                                    <span class="tarot-mini-border">
-                                        ${isNew ? '<span class="tarot-dot-new">新</span>' : ''}
-                                        <span class="tarot-card-word">${label}</span>
-                                    </span>
-                                </button>
-                            `;
-                        }).join('')}
-                    </div>
-                    <button type="button" class="tarot-wheel-center-btn" onclick="spinTarotWheelNext()" title="轉圈抽下一張">
-                        <span>🎡</span>
-                        <small>下一張</small>
-                    </button>
-                </div>
-            `;
+            syncTarotWheelSlots();
 
             if (hintEl) {
-                hintEl.textContent = `♾️ 無限修煉圓盤（共 ${total} 張）｜點牌直接抽，或轉圈拿下一張！`;
+                hintEl.textContent = `♾️ 無限旋轉圓盤（共 ${total} 張）｜左邊是上一張、右邊是下一張，可左右滑動或點牌轉圈！`;
             }
             if (actionBtn) {
                 actionBtn.textContent = '🎡 轉圈拿下一張';
@@ -2592,8 +2694,9 @@
             return;
         }
 
-        // 📄 一般每日目標模式：依設定目標張數全展開，超過 10 張自動上下平均分配（如 20 張 → 上 10 下 10）！
+        // 📄 一般每日目標模式：橫式小卡上下雙排展開（如 20 張 → 上 10 下 10），長文法清楚好讀！
         stageEl.classList.remove('is-wheel-mode');
+        tarotWheelMounted = false;
         if (forceReshuffle) {
             try { playPageFlipSound(); } catch (e) {}
             currentList.sort(() => Math.random() - 0.5);
@@ -2612,27 +2715,24 @@
         }
 
         arcEl.innerHTML = rows.map((rowIndices, rowIdx) => {
-            const mid = (rowIndices.length - 1) / 2;
-            const spreadStep = rowIndices.length >= 10 ? 3.6 : (rowIndices.length >= 7 ? 5.0 : 6.5);
             return `
-                <div class="tarot-fan-row ${rows.length > 1 ? 'is-compact' : ''}" data-row="${rowIdx}">
+                <div class="tarot-h-rail" data-row="${rowIdx}">
                     ${rowIndices.map((wordIdx, pos) => {
                         const item = currentList[wordIdx];
-                        const offset = pos - mid;
-                        const angle = offset * spreadStep;
-                        const liftY = Math.abs(offset) * Math.abs(offset) * (rowIndices.length >= 10 ? 1.15 : 2.1);
                         const isActive = wordIdx === currentIndex;
                         const isNew = isRecentlyAddedWord(item);
                         const label = escapeTarotHtml(getTarotCardWordLabel(item));
+                        const tilt = (pos % 2 === 0) ? -1.4 : 1.4;
                         return `
                             <button type="button"
-                                class="tarot-mini-card ${isActive ? 'is-drawn' : ''} ${isNew ? 'is-new' : ''}"
-                                style="--fan-angle:${angle}deg; --fan-y:${liftY}px; z-index:${isActive ? 35 : 10 + pos};"
+                                class="tarot-h-card ${isActive ? 'is-drawn' : ''} ${isNew ? 'is-new' : ''}"
+                                style="--h-tilt:${tilt}deg;"
                                 onclick="pickTarotCard(${wordIdx})"
                                 title="${label}">
                                 <span class="tarot-mini-border">
                                     ${isNew ? '<span class="tarot-dot-new">新</span>' : ''}
-                                    <span class="tarot-card-word">${label}</span>
+                                    <span class="tarot-h-num">${wordIdx + 1}</span>
+                                    <span class="tarot-h-word">${label}</span>
                                 </span>
                             </button>
                         `;
@@ -2642,8 +2742,8 @@
         }).join('');
 
         if (hintEl) {
-            const splitText = rows.length === 2 ? `（上 ${rows[0].length} ＋ 下 ${rows[1].length}）` : '';
-            hintEl.textContent = `✨ 今日目標 ${total} 張全展開${splitText}，點想複習的字立刻抽起！`;
+            const splitText = rows.length === 2 ? `（上排 ${rows[0].length} ＋ 下排 ${rows[1].length}）` : '';
+            hintEl.textContent = `✨ 今日目標 ${total} 張橫牌展開${splitText}，左右滑動找字一點即抽！`;
         }
         if (actionBtn) {
             actionBtn.textContent = `🔀 重新洗牌（${total} 張）`;
@@ -2662,9 +2762,6 @@
         if (!Array.isArray(currentList) || wordIdx < 0 || wordIdx >= currentList.length) return;
         try { playPageFlipSound(); } catch (e) {}
         userHasSelectedCard = true;
-        if (isInfiniteReviewMode) {
-            tarotWheelRotation -= 30;
-        }
         currentIndex = wordIdx;
         const flashcard = document.getElementById('flashcard');
         if (flashcard) {
@@ -3350,7 +3447,9 @@
     function unlockFullCards() {
         playClickSound();
         isInfiniteReviewMode = true;
-        tarotWheelRotation = 0;
+        tarotWheelMounted = false;
+        tarotWheelStep = 0;
+        tarotWheelAnchor = currentIndex;
         currentList = [...fullSourceList];
         document.getElementById('btn-unlock-more-cards').style.display = 'none';
         updateReviewUI();
