@@ -2055,3 +2055,49 @@ body.theme-kyoto .category-grid-item:hover {
 body.theme-kyoto .category-grid-item:hover .grid-count {
     color: #fef3c7 !important;
 }
+
+
+/* (12) 統一「分類學習明細」手風琴列表為暖和紙色（移除冷灰藍底與亮桃紅副標） */
+body.theme-kyoto .category-group {
+    background: #fcf9f2 !important;
+    border: 1.5px solid #d5c7b2 !important;
+}
+
+body.theme-kyoto .category-header {
+    background: #f5eee2 !important;
+    color: #8c2d27 !important;
+    border-bottom: 1px solid #e2d6c3 !important;
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+}
+
+body.theme-kyoto .category-header:hover {
+    background: #efe5d4 !important;
+}
+
+body.theme-kyoto .category-content {
+    background: #fcf9f2 !important;
+}
+
+body.theme-kyoto .progress-item {
+    background: #faf5ea !important;
+    border: 1px solid #dfd2bf !important;
+}
+
+body.theme-kyoto .progress-item:hover {
+    border-color: #c63d35 !important;
+    background: #fffdf8 !important;
+}
+
+body.theme-kyoto .progress-item-word {
+    color: #1c1713 !important;
+}
+
+body.theme-kyoto .progress-item-sub {
+    color: #7d6d5b !important;
+}
+
+body.theme-kyoto .progress-item-counts {
+    background: #f3eadc !important;
+    border: 1px solid #d8c7b0 !important;
+    color: #6b5b4b !important;
+}
