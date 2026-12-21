@@ -4,8 +4,8 @@
  * 之後改版本號、回報 API、Firebase 或 Google Sheet URL，優先從這裡修改。
  */
 
-const APP_VERSION = 'v10.53.1';
-const APP_UPDATE_NOTE = '🃏 重疊撲克牌扇形修正｜10+10 橫牌全部重疊攤開免捲動，滑鼠或手指移到哪張立刻浮上最上層放大顯示！';
+const APP_VERSION = 'v10.53.2';
+const APP_UPDATE_NOTE = '🃏 手機／電腦扇形手感修正｜修正 iPhone 黏住多張發光 Bug、手機改為每排 5 張看得到字、選中牌微浮不硬遮隔壁牌';
 
 const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbyUm1thtwdwyCY3TrN7yk7Klclxs9cztFk_nx7oCg6NYucDf_uc5y0QMoggWAHXJ1Xmxg/exec';
 
