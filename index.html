@@ -22,7 +22,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-        <link rel="stylesheet" href="./css/app.css?v=10.53.1">
+        <link rel="stylesheet" href="./css/app.css?v=10.53.2">
 </head>
 <body class="theme-kyoto">
 
@@ -1634,7 +1634,7 @@
     </div>
 </div>
 
-<script src="./js/config.js?v=10.53.1"></script>
+<script src="./js/config.js?v=10.53.2"></script>
 <script src="./js/audio.js?v=10.43.0"></script>
 <script src="./js/rpg.js?v=10.49.1"></script>
 
@@ -2705,18 +2705,22 @@
         }
 
         const allIndices = Array.from({ length: total }, (_, idx) => idx);
+        const isNarrowMobile = window.innerWidth < 640;
+        const perRow = isNarrowMobile ? 5 : 10;
         const rows = [];
-        if (total <= 10) {
+        if (total <= perRow) {
             rows.push(allIndices);
         } else {
-            const topCount = Math.ceil(total / 2);
-            rows.push(allIndices.slice(0, topCount));
-            rows.push(allIndices.slice(topCount));
+            const numRows = Math.ceil(total / perRow);
+            const baseSize = Math.ceil(total / numRows);
+            for (let i = 0; i < total; i += baseSize) {
+                rows.push(allIndices.slice(i, i + baseSize));
+            }
         }
 
         arcEl.innerHTML = rows.map((rowIndices, rowIdx) => {
             const mid = (rowIndices.length - 1) / 2;
-            const spreadStep = rowIndices.length >= 10 ? 2.4 : 3.6;
+            const spreadStep = isNarrowMobile ? 2.2 : (rowIndices.length >= 10 ? 2.0 : 3.2);
             return `
                 <div class="tarot-h-rail" data-row="${rowIdx}">
                     ${rowIndices.map((wordIdx, pos) => {
@@ -2726,7 +2730,7 @@
                         const label = escapeTarotHtml(getTarotCardWordLabel(item));
                         const offset = pos - mid;
                         const angle = offset * spreadStep;
-                        const archY = Math.abs(offset) * Math.abs(offset) * 0.7;
+                        const archY = Math.abs(offset) * Math.abs(offset) * (isNarrowMobile ? 1.1 : 0.6);
                         return `
                             <button type="button"
                                 class="tarot-h-card ${isActive ? 'is-drawn' : ''} ${isNew ? 'is-new' : ''}"
@@ -2757,14 +2761,16 @@
                 });
                 if (card) card.classList.add('is-peeking');
             }, { passive: true });
-            rail.addEventListener('touchend', () => {
+            const clearPeek = () => {
                 arcEl.querySelectorAll('.tarot-h-card.is-peeking').forEach(c => c.classList.remove('is-peeking'));
-            }, { passive: true });
+            };
+            rail.addEventListener('touchend', clearPeek, { passive: true });
+            rail.addEventListener('touchcancel', clearPeek, { passive: true });
         });
 
         if (hintEl) {
-            const splitText = rows.length === 2 ? `（上排 ${rows[0].length} ＋ 下排 ${rows[1].length}）` : '';
-            hintEl.textContent = `✨ 今日目標 ${total} 張重疊展開${splitText}，移到哪張就浮上最上層，點一下抽出！`;
+            const splitText = rows.length > 1 ? `（共 ${rows.length} 排）` : '';
+            hintEl.textContent = `✨ 今日目標 ${total} 張展開${splitText}，點任一張立刻抽出複習！`;
         }
         if (actionBtn) {
             actionBtn.textContent = `🔀 重新洗牌（${total} 張）`;
