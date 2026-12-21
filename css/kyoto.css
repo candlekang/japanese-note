@@ -2136,3 +2136,238 @@ body.theme-kyoto .btn-guide-wild {
     border: 1.5px solid #9e2a24 !important;
     box-shadow: 0 3px 0 #7f1d1d !important;
 }
+
+
+/* =========================================================
+ * 15. v10.51.0 新字朱紅印章 ＋ 🃏 京都花札／塔羅扇形抽牌模式
+ * ========================================================= */
+
+/* 字卡右上角「新 / 初」朱紅小印章 */
+.card-new-stamp {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    z-index: 30;
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    border: 1.8px solid #c63d35;
+    background: rgba(198, 61, 53, 0.08);
+    color: #c63d35;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 13px;
+    font-weight: 800;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(6deg);
+    pointer-events: none;
+    box-shadow: 0 2px 6px rgba(198, 61, 53, 0.14);
+}
+
+/* 翻卡模式切換列：📄 單張模式 | 🃏 扇形抽牌 */
+.review-style-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 4px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    background: #efe6d7;
+    border: 1px solid #d8c7b0;
+}
+
+.review-style-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: #6b5b4b;
+    font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 7px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.review-style-btn.is-active {
+    background: #fcf9f2;
+    color: #c63d35;
+    border-color: #d5c7b2;
+    box-shadow: 0 2px 8px rgba(58, 44, 28, 0.1);
+}
+
+body.theme-kyoto.theme-christmas .review-style-switch {
+    background: rgba(16, 42, 33, 0.88);
+    border-color: rgba(251, 191, 36, 0.45);
+}
+
+body.theme-kyoto.theme-christmas .review-style-btn {
+    color: #cbd5e1;
+}
+
+body.theme-kyoto.theme-christmas .review-style-btn.is-active {
+    background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+    color: #fef3c7;
+    border-color: #fbbf24;
+}
+
+/* 扇形抽牌舞台 */
+.tarot-fan-stage {
+    background: linear-gradient(180deg, #f6efe2 0%, #efe6d7 100%);
+    border: 1.5px solid #d5c7b2;
+    border-radius: 16px;
+    padding: 12px 10px 10px;
+    margin-bottom: 12px;
+    text-align: center;
+    box-shadow: inset 0 0 0 4px #faf5ea, 0 8px 20px rgba(58, 44, 28, 0.08);
+    overflow: hidden;
+}
+
+body.theme-kyoto.theme-christmas .tarot-fan-stage {
+    background: linear-gradient(180deg, rgba(16, 42, 33, 0.92) 0%, rgba(12, 31, 25, 0.95) 100%);
+    border-color: rgba(251, 191, 36, 0.55);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+}
+
+.tarot-fan-hint {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #7d6d5b;
+    margin-bottom: 8px;
+}
+
+body.theme-kyoto.theme-christmas .tarot-fan-hint {
+    color: #fde68a;
+}
+
+.tarot-fan-arc {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px 6px 14px;
+    min-height: 116px;
+}
+
+/* 每一張京都花札／塔羅牌背 */
+.tarot-mini-card {
+    position: relative;
+    width: 54px;
+    height: 84px;
+    margin: 0 -8px;
+    padding: 4px;
+    border-radius: 9px;
+    border: 1.5px solid #b8332c;
+    background:
+        repeating-linear-gradient(45deg, rgba(251, 191, 36, 0.14) 0 4px, transparent 4px 8px),
+        linear-gradient(155deg, #9e2a24 0%, #6d1916 100%);
+    box-shadow: 0 6px 14px rgba(37, 31, 26, 0.28);
+    cursor: pointer;
+    transform: translateY(var(--fan-y, 0px)) rotate(var(--fan-angle, 0deg));
+    transform-origin: 50% 115%;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease;
+    flex-shrink: 0;
+}
+
+.tarot-mini-card:hover {
+    transform: translateY(calc(var(--fan-y, 0px) - 14px)) rotate(var(--fan-angle, 0deg)) scale(1.06);
+    border-color: #fbbf24;
+    box-shadow: 0 12px 22px rgba(158, 42, 36, 0.38);
+    z-index: 30 !important;
+}
+
+.tarot-mini-card.is-drawn {
+    transform: translateY(calc(var(--fan-y, 0px) - 18px)) rotate(0deg) scale(1.1);
+    border: 2px solid #fbbf24;
+    background: linear-gradient(155deg, #c63d35 0%, #8b2620 100%);
+    box-shadow: 0 14px 26px rgba(198, 61, 53, 0.45), 0 0 0 3px rgba(251, 191, 36, 0.32);
+    z-index: 35 !important;
+}
+
+.tarot-mini-border {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    border-radius: 6px;
+    border: 1px solid rgba(254, 243, 199, 0.48);
+    padding: 6px 2px;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.tarot-mini-seal {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(254, 243, 199, 0.65);
+    background: rgba(254, 243, 199, 0.14);
+    color: #fef3c7;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tarot-mini-card.is-new .tarot-mini-seal {
+    background: #fbbf24;
+    color: #7f1d1d;
+    border-color: #fef3c7;
+}
+
+.tarot-mini-num {
+    font-size: 10px;
+    font-weight: 800;
+    color: rgba(254, 243, 199, 0.8);
+    font-family: 'Shippori Mincho', serif;
+}
+
+.tarot-fan-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 2px;
+}
+
+.tarot-reshuffle-btn {
+    border: 1px solid #d5c7b2;
+    background: #fcf9f2;
+    color: #3a3027;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #dfd2bf;
+    font-family: inherit;
+    transition: transform 0.12s ease, border-color 0.14s ease;
+}
+
+.tarot-reshuffle-btn:hover {
+    border-color: #c63d35;
+    color: #c63d35;
+}
+
+.tarot-reshuffle-btn:active {
+    transform: translateY(1px);
+}
+
+/* 抽起卡片時的彈升進場動畫 */
+.card-container.card-draw-pop {
+    animation: cardDrawPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cardDrawPop {
+    0% { opacity: 0.45; transform: translateY(20px) scale(0.95); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (min-width: 960px) {
+    .tarot-mini-card {
+        width: 64px;
+        height: 98px;
+        margin: 0 -6px;
+    }
+}
