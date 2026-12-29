@@ -4,8 +4,8 @@
  * 之後改版本號、回報 API、Firebase 或 Google Sheet URL，優先從這裡修改。
  */
 
-const APP_VERSION = 'v10.53.3';
-const APP_UPDATE_NOTE = '✍️ 克漏字誤挖修正｜修正單字假名（如「ま／間」）誤挖「あります」變成「あり＿＿＿す」的 Bug，選擇測驗同步套用智慧防洩題挖空';
+const APP_VERSION = 'v10.53.4';
+const APP_UPDATE_NOTE = '🔊 例句發音修正｜保留標準漢字原句朗讀，修正「走(はし)って」等含「は」單字被誤唸成「わ」的 Bug';
 
 const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbyUm1thtwdwyCY3TrN7yk7Klclxs9cztFk_nx7oCg6NYucDf_uc5y0QMoggWAHXJ1Xmxg/exec';
 
