@@ -59,26 +59,11 @@
     function normalizeJapaneseReadingForTTS(text) {
         if (!text) return '';
 
-        // 先把「漢字（かな）」／「漢字(かな)」換成括號內指定讀音。
-        let normalized = text.replace(
-            /([一-龯々〆ヵヶ]+)[（(]([ぁ-ゖァ-ヺー・\s]+)[）)]/g,
-            (_, kanji, reading) => reading.replace(/\s+/g, '')
-        );
-
-        // 保守處理助詞「は」→「わ」：
-        // 只在前後都像完整日文語塊時處理，避免誤傷 はじめる／はなす／はやい。
-        normalized = normalized.replace(
-            /([ぁ-んァ-ヶー一-龯々]+)は(?=([ぁ-んァ-ヶー一-龯々]|[、。！？!?]|$))/g,
-            '$1わ'
-        );
-
-        // 保守處理方向助詞「へ」→「え」。
-        normalized = normalized.replace(
-            /([ぁ-んァ-ヶー一-龯々]+)へ(?=([ぁ-んァ-ヶー一-龯々]|[、。！？!?]|$))/g,
-            '$1え'
-        );
-
-        return normalized;
+        // v10.53.4｜剝除漢字後的假名註記括號，保留標準日文漢字原句交給 Google TTS 自然判斷讀音、
+        // 助詞 は(wa)/へ(e) 與抑揚頓挫，避免把句中的「は」（如 走って／ご飯／話す）誤換成「わ」。
+        return text
+            .replace(/([一-龯々〆ヵヶ]+)[（(]([ぁ-ゖァ-ヺー・\s]+)[）)]/g, '$1')
+            .trim();
     }
 
     function speakExampleJP(event, rawText) {
