@@ -4,8 +4,8 @@
  * 之後改版本號、回報 API、Firebase 或 Google Sheet URL，優先從這裡修改。
  */
 
-const APP_VERSION = 'v10.54.0';
-const APP_UPDATE_NOTE = '📚 新增「活版短文」閱讀模式｜以你學過的單字串成日文短文，支援點一句讀一句、整篇連播、單字快查、假名／中文開關與文章克漏字測驗';
+const APP_VERSION = 'v10.54.1';
+const APP_UPDATE_NOTE = '📖 活版短文排版升級｜將括號假名改為日本文庫本標準上方振假名（ruby），閱讀更流暢無干擾';
 
 const READING_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSuI3TWj0DObkZG4Pzz0NgeoKwxRIbBmNGJ32mZ0m1aq1fP85_PvDiTGba5feBvPxl9fiETGqEGiiz6/pub?gid=1234628266&single=true&output=csv';
 

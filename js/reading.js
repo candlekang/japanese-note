@@ -64,6 +64,34 @@
         return String(text || '').replace(/([一-龯々〆ヵヶぁ-ゖァ-ヺー]+)[（(]([ぁ-ゖァ-ヺー・\s]+)[）)]/g, '$1');
     }
 
+    // 將「漢字(かな)」轉成日本書籍標準 <ruby>漢字<rt>かな</rt></ruby>，完全消除括號干擾！
+    function formatRubyHtml(text, showFurigana) {
+        const raw = String(text || '');
+        if (!showFurigana) {
+            return escapeHtml(stripFurigana(raw));
+        }
+        // 只匹配「以漢字開頭」的詞（可含中間或結尾的送假名，如 焼きそば、幸せそうに、少しずつ、効率のいい），
+        // 絕不會把前面的助詞（の、を、で）或片假名吸進 ruby 裡！
+        const re = /([一-龯々〆ヵヶ][一-龯々〆ヵヶぁ-ゖ]{0,8})[（(]([ぁ-ゖァ-ヺー・\s]+)[）)]/g;
+        let out = '';
+        let lastIdx = 0;
+        let m;
+        while ((m = re.exec(raw)) !== null) {
+            if (m.index > lastIdx) {
+                out += escapeHtml(raw.slice(lastIdx, m.index));
+            }
+            const base = m[1];
+            const rt = m[2].trim();
+            out += `<ruby class="reading-ruby">${escapeHtml(base)}<rt>${escapeHtml(rt)}</rt></ruby>`;
+            lastIdx = re.lastIndex;
+        }
+        if (lastIdx < raw.length) {
+            out += escapeHtml(raw.slice(lastIdx));
+        }
+        // 若仍有極少數純假名括號，直接去除括號保持閱讀清爽
+        return out.replace(/[（(]([ぁ-ゖァ-ヺー・\s]+)[）)]/g, '');
+    }
+
     function parseStorySentences(content) {
         const blocks = String(content || '').trim().split(/\n\s*\n/).filter(Boolean);
         return blocks.map(block => {
@@ -302,15 +330,32 @@
     }
 
     function renderSentenceWithBlanks(sentenceJp, sentenceIdx) {
-        let display = state.showFurigana ? sentenceJp : stripFurigana(sentenceJp);
         const sentenceBlanks = state.clozeBlanks.filter(b => b.sentenceIdx === sentenceIdx);
-        if (sentenceBlanks.length === 0) return escapeHtml(display);
+        if (sentenceBlanks.length === 0) return formatRubyHtml(sentenceJp, state.showFurigana);
 
-        // Replace each target (with optional trailing furigana parens) with a placeholder token
-        let html = escapeHtml(display);
+        // 先把目標詞（含後方可選假名括號）換成唯一占位符，再將剩餘文字轉成 <ruby>，最後替換回填空按鈕
+        let working = String(sentenceJp || '');
+        const tokenMap = [];
         sentenceBlanks.forEach(blank => {
             const escapedAns = blank.answer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            // 允許目標詞內部也可能帶假名括號，或直接緊接假名括號
             const pattern = new RegExp(escapedAns + '(?:[（(][^）)]*[）)])?');
+            const token = `@@BLANK_${blank.id}@@`;
+            if (pattern.test(working)) {
+                working = working.replace(pattern, token);
+                tokenMap.push({ token, blank });
+            } else {
+                // fallback: 剝掉括號再比對
+                const plain = stripFurigana(working);
+                if (plain.includes(blank.answer)) {
+                    working = plain.replace(blank.answer, token);
+                    tokenMap.push({ token, blank });
+                }
+            }
+        });
+
+        let html = formatRubyHtml(working, state.showFurigana);
+        tokenMap.forEach(({ token, blank }) => {
             let cls = 'reading-blank-btn';
             let label = `①②③④⑤⑥⑦⑧⑨⑩`[blank.id - 1] || `(${blank.id})`;
             let text = `${label} ＿＿＿`;
@@ -333,7 +378,7 @@
             }
 
             const btnHtml = `<button type="button" class="${cls}" onclick="window.ReadingApp.selectBlank(${blank.id}, event)">${text}</button>`;
-            html = html.replace(pattern, btnHtml);
+            html = html.replace(token, btnHtml);
         });
         return html;
     }
@@ -383,13 +428,13 @@
         let bodyHtml = '';
         if (state.subMode === 'read') {
             bodyHtml = sentences.map((s, idx) => {
-                const jpShown = state.showFurigana ? s.jp : stripFurigana(s.jp);
+                const jpHtml = formatRubyHtml(s.jp, state.showFurigana);
                 const isActive = state.activeSentenceIdx === idx;
                 return `
                     <div class="reading-sentence-item ${isActive ? 'is-speaking' : ''}" onclick="window.ReadingApp.playSentence(${idx}, event)">
                         <div class="reading-sentence-jp">
                             <span class="reading-spk-icon">${isActive ? '🔊' : '🔈'}</span>
-                            <span>${escapeHtml(jpShown)}</span>
+                            <span class="reading-sentence-text">${jpHtml}</span>
                         </div>
                         ${state.showTranslation && s.zh ? `<div class="reading-sentence-zh">${escapeHtml(s.zh)}</div>` : ''}
                     </div>
@@ -399,7 +444,7 @@
             // Cloze mode
             bodyHtml = sentences.map((s, idx) => `
                 <div class="reading-sentence-item is-cloze">
-                    <div class="reading-sentence-jp">${renderSentenceWithBlanks(s.jp, idx)}</div>
+                    <div class="reading-sentence-jp"><span class="reading-sentence-text">${renderSentenceWithBlanks(s.jp, idx)}</span></div>
                     ${state.showTranslation && s.zh ? `<div class="reading-sentence-zh">${escapeHtml(s.zh)}</div>` : ''}
                 </div>
             `).join('');
