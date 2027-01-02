@@ -3331,3 +3331,23 @@ body.theme-kyoto.theme-christmas .tarot-wheel-hub {
     font-weight: 700;
     cursor: pointer;
 }
+
+/* v10.54.1｜日本文庫本標準振假名（消除括號閱讀干擾） */
+.reading-sentence-text {
+    flex: 1;
+    min-width: 0;
+    line-height: 2.25;
+}
+
+ruby.reading-ruby {
+    ruby-position: over;
+    ruby-align: center;
+}
+
+ruby.reading-ruby rt {
+    font-size: 0.62em;
+    font-weight: 600;
+    color: #8c6d54;
+    letter-spacing: 0.02em;
+    user-select: none;
+}
