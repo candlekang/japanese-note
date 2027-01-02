@@ -22,7 +22,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-        <link rel="stylesheet" href="./css/app.css?v=10.53.2">
+        <link rel="stylesheet" href="./css/app.css?v=10.53.5">
 </head>
 <body class="theme-kyoto">
 
@@ -192,7 +192,10 @@
                 <!-- 正面 -->
                 <div class="card-face card-front">
                     <div class="card-body-wrapper">
-                        <span class="badge" id="card-badge-front">載入中...</span>
+                        <div class="card-badge-row">
+                            <span class="card-pos-badge" id="card-pos-front" style="display:none;"></span>
+                            <span class="badge" id="card-badge-front">載入中...</span>
+                        </div>
                         <div class="front-main-title" id="card-main-front"></div>
                         <div class="front-sub-title" id="card-sub-front">載入中...</div>
                         <div class="front-mean-box" id="card-mean-front" style="display:none;"></div>
@@ -1634,7 +1637,7 @@
     </div>
 </div>
 
-<script src="./js/config.js?v=10.53.4"></script>
+<script src="./js/config.js?v=10.53.5"></script>
 <script src="./js/audio.js?v=10.53.4"></script>
 <script src="./js/rpg.js?v=10.53.3"></script>
 
@@ -5283,7 +5286,25 @@
         }
 
         const badgeEl = document.getElementById('card-badge-front');
+        const posBadgeEl = document.getElementById('card-pos-front');
         badgeEl.classList.remove('noun-priority-badge', 'iadj-priority-badge', 'nadj-priority-badge', 'verb-priority-badge', 'conj-type-badge', 'suffix-type-badge', 'prefix-type-badge', 'rentai-type-badge', 'adv-type-badge', 'fuku-type-badge', 'aux-type-badge', 'grammar-type-badge', 'phrase-type-badge', 'case-type-badge', 'final-type-badge', 'te-type-badge');
+        if (posBadgeEl) {
+            const posLabelMap = {
+                sheet1: '名詞',
+                sheet4: 'い形容詞',
+                sheet5: 'な形容詞',
+                sheet6: '動詞'
+            };
+            const showPosLabel = !current.isIntroCard && posLabelMap[current.catKey];
+            if (showPosLabel) {
+                posBadgeEl.textContent = showPosLabel;
+                posBadgeEl.dataset.pos = current.catKey;
+                posBadgeEl.style.display = 'inline-flex';
+            } else {
+                posBadgeEl.textContent = '';
+                posBadgeEl.style.display = 'none';
+            }
+        }
         const mainTitleEl = document.getElementById('card-main-front');
         const subTitleEl = document.getElementById('card-sub-front');
         const meanBoxEl = document.getElementById('card-mean-front');
