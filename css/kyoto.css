@@ -2815,3 +2815,51 @@ body.theme-kyoto.theme-christmas .tarot-wheel-hub {
         font-size: 11.5px;
     }
 }
+
+/* v10.53.5｜字卡正面詞性小印章（與優先度星星並排顯示） */
+.card-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.card-badge-row .badge {
+    margin-bottom: 0 !important;
+}
+
+.card-pos-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.25;
+    background: #fdf2f0;
+    color: #9f2d20;
+    border: 1.5px solid rgba(159, 45, 32, 0.35);
+    box-shadow: 0 1px 2px rgba(42, 34, 27, 0.06);
+}
+
+.card-pos-badge[data-pos="sheet6"] {
+    background: #eef6f0;
+    color: #215732;
+    border-color: rgba(33, 87, 50, 0.35);
+}
+
+.card-pos-badge[data-pos="sheet4"] {
+    background: #fef8e7;
+    color: #9a5b0c;
+    border-color: rgba(154, 91, 12, 0.35);
+}
+
+.card-pos-badge[data-pos="sheet5"] {
+    background: #f3effa;
+    color: #5b3a96;
+    border-color: rgba(91, 58, 150, 0.35);
+}
