@@ -4,8 +4,8 @@
  * 之後改版本號、回報 API、Firebase 或 Google Sheet URL，優先從這裡修改。
  */
 
-const APP_VERSION = 'v10.53.4';
-const APP_UPDATE_NOTE = '🔊 例句發音修正｜保留標準漢字原句朗讀，修正「走(はし)って」等含「は」單字被誤唸成「わ」的 Bug';
+const APP_VERSION = 'v10.53.5';
+const APP_UPDATE_NOTE = '🏷️ 字卡正面詞性標籤｜名詞／動詞／い形容詞／な形容詞正面新增京都風詞性印章，混合刷卡一眼辨識詞性';
 
 const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbyUm1thtwdwyCY3TrN7yk7Klclxs9cztFk_nx7oCg6NYucDf_uc5y0QMoggWAHXJ1Xmxg/exec';
 
