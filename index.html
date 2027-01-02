@@ -22,7 +22,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-        <link rel="stylesheet" href="./css/app.css?v=10.53.5">
+        <link rel="stylesheet" href="./css/app.css?v=10.54.0">
 </head>
 <body class="theme-kyoto">
 
@@ -154,6 +154,7 @@
         <!-- 💡 4 個核心模式按鈕 -->
         <div class="button-group">
             <button id="mode-review" class="active" onclick="setMode('review')">📖 翻卡複習</button>
+            <button id="mode-reading" onclick="setMode('reading')">📚 活版短文</button>
             <button id="mode-quiz" onclick="setMode('quiz')">🏆 選擇測驗</button>
             <button id="mode-kana" onclick="setMode('kana')">🐣 菜雞互啄</button>
             <button id="mode-speaking" onclick="setMode('speaking')">🎙️ 口說跟讀</button>
@@ -348,6 +349,9 @@
             </div>
         </div>
     </div>
+
+    <!-- 4.5 📚 活版短文閱讀模式 -->
+    <div id="reading-section" style="display:none;"></div>
 
     <!-- 5. 📊 個人學習進度儀表板 -->
     <div id="stats-section">
@@ -1637,7 +1641,7 @@
     </div>
 </div>
 
-<script src="./js/config.js?v=10.53.5"></script>
+<script src="./js/config.js?v=10.54.0"></script>
 <script src="./js/audio.js?v=10.53.4"></script>
 <script src="./js/rpg.js?v=10.53.3"></script>
 
@@ -4350,12 +4354,19 @@
         playClickSound();
         currentMode = mode;
         document.getElementById('mode-review').classList.toggle('active', mode === 'review');
+        const readingModeBtn = document.getElementById('mode-reading');
+        if (readingModeBtn) readingModeBtn.classList.toggle('active', mode === 'reading');
         document.getElementById('mode-quiz').classList.toggle('active', mode === 'quiz');
         document.getElementById('mode-kana').classList.toggle('active', mode === 'kana');
         document.getElementById('mode-speaking').classList.toggle('active', mode === 'speaking');
         document.getElementById('mode-stats').classList.toggle('active', mode === 'stats');
         
+        if (mode !== 'reading' && window.ReadingApp && typeof window.ReadingApp.stopAudio === 'function') {
+            window.ReadingApp.stopAudio();
+        }
         document.getElementById('review-section').style.display = (mode === 'review') ? 'block' : 'none';
+        const readingSec = document.getElementById('reading-section');
+        if (readingSec) readingSec.style.display = (mode === 'reading') ? 'block' : 'none';
         document.getElementById('quiz-section').style.display = (mode === 'quiz') ? 'block' : 'none';
         document.getElementById('kana-section').style.display = (mode === 'kana') ? 'block' : 'none';
         document.getElementById('speaking-section').style.display = (mode === 'speaking') ? 'block' : 'none';
@@ -4364,6 +4375,10 @@
         if (mode === 'review') {
             document.getElementById('review-section').style.display = 'block';
             updateReviewUI();
+        } else if (mode === 'reading') {
+            if (window.ReadingApp && typeof window.ReadingApp.init === 'function') {
+                window.ReadingApp.init();
+            }
         } else if (mode === 'quiz') {
             document.getElementById('quiz-section').style.display = 'block';
 
@@ -7609,6 +7624,7 @@
 <script src="./js/quiz.js?v=10.53.3"></script>
 <script src="./js/search.js?v=10.48.6"></script>
 <script src="./js/meow.js?v=10.48.0"></script>
+<script src="./js/reading.js?v=10.54.0"></script>
 
 </body>
 </html>
