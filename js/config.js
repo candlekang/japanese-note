@@ -4,8 +4,10 @@
  * 之後改版本號、回報 API、Firebase 或 Google Sheet URL，優先從這裡修改。
  */
 
-const APP_VERSION = 'v10.53.5';
-const APP_UPDATE_NOTE = '🏷️ 字卡正面詞性標籤｜名詞／動詞／い形容詞／な形容詞正面新增京都風詞性印章，混合刷卡一眼辨識詞性';
+const APP_VERSION = 'v10.54.0';
+const APP_UPDATE_NOTE = '📚 新增「活版短文」閱讀模式｜以你學過的單字串成日文短文，支援點一句讀一句、整篇連播、單字快查、假名／中文開關與文章克漏字測驗';
+
+const READING_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSuI3TWj0DObkZG4Pzz0NgeoKwxRIbBmNGJ32mZ0m1aq1fP85_PvDiTGba5feBvPxl9fiETGqEGiiz6/pub?gid=1234628266&single=true&output=csv';
 
 const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbyUm1thtwdwyCY3TrN7yk7Klclxs9cztFk_nx7oCg6NYucDf_uc5y0QMoggWAHXJ1Xmxg/exec';
 
